@@ -4,6 +4,10 @@
 
 I reproduced four robot-use agents (large models that operate a robot through tools or code) on one RTX 4090, ran them on the same eight LIBERO-PRO tasks, and turned the episodes into step-by-step replays.
 
+![Fast-RUA on 40 LIBERO tasks](docs/media/wall_rl.gif)
+
+*Fast-RUA on 40 LIBERO tasks: green is success, red is failure. The project page has 225 step-by-step replays.*
+
 ![Four agents on the same task](docs/media/four_agents_milk.gif)
 
 *Same task: put the milk in the basket. Thinking time is cut; 3x speed.*

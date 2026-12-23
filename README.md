@@ -4,9 +4,18 @@
 
 让大模型直接操作机器人（Robot-Use Agent）：在一张 RTX 4090 上复现四个系统，用同一组 LIBERO-PRO 任务对比，并把每个回合做成可以逐步查看的回放。
 
-![四个系统做同一个任务](docs/media/four_agents_milk.gif)
+[![40 个任务同时播放](docs/media/wall_rl.gif)](https://xxtentionTT.github.io/robot-use-agents-lab/)
 
-*同一个任务：把牛奶放进篮子。模型思考的时间已剪掉，3 倍速播放。*
+*Fast-RUA 做 LIBERO 的 40 个任务，绿框是做成，红色是失败，36/40。[在主页上](https://xxtentionTT.github.io/robot-use-agents-lab/)可以切换三个训练阶段，点任意一格看逐步回放。*
+
+## 演示
+
+| 四个系统做同一个任务 | 同一个模型，训练前后 |
+|---|---|
+| ![四个系统](docs/media/four_agents_milk.gif) | ![训练前后](docs/media/train_ketchup.gif) |
+| 把牛奶放进篮子 | 拿番茄酱：原版和微调版失败，强化学习版拿对了 |
+
+思考时间已剪掉，3 倍速播放。主页有 225 个回合可以逐步回放：每一轮的代码、机器人的返回和模型看到的图。
 
 ## 主要结果
 
@@ -48,7 +57,7 @@
 ## 目录
 
 ```
-docs/       项目主页、17 个逐步回放、图和视频
+docs/       项目主页、225 个逐步回放、图和视频
 results/    逐回合结果表（CSV）
 systems/    每个系统的配置、结果、踩坑和脚本
 stages/     前三个阶段：任务规划、空间接地、分层 VLA
