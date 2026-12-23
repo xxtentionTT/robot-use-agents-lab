@@ -1,0 +1,88 @@
+--- a/harness/src/rua_harness/benches/libero/sim.py	2026-12-22 13:15:22.518434711 +0000
++++ b/harness/src/rua_harness/benches/libero/sim.py	2026-12-22 13:15:22.537450395 +0000
+@@ -15,6 +15,7 @@
+ 
+ from __future__ import annotations
+ 
++import json
+ import os
+ import time
+ from functools import wraps
+@@ -110,6 +111,7 @@
+         self.drawn = False  # a picture rendered since the episode began
+         self.facts: dict = {}
+         self.timings = {"physics_s": 0.0, "observation_s": 0.0}
++        self._video = None  # replay frames, only with $FASTRUA_VIDEO_DIR (local addition)
+ 
+     @property
+     def rs(self):
+@@ -172,6 +174,9 @@
+             "initial_tool_angles": list(shown_angles(self.tcp()[:3, :3])),
+             "initial_camera_poses_cv": {cam: (self.camera(cam)["pose"] @ CV_TO_GL).tolist() for cam in P.CAMERAS},
+         }
++        if self._video is not None:
++            self._video.close()
++        self._video = _Video(self, seed) if os.environ.get("FASTRUA_VIDEO_DIR") else None
+         return self.facts
+ 
+     def eef_info(self):
+@@ -217,6 +222,8 @@
+         self.steps += 1
+         if bool(self.env.check_success()):
+             self.success = True
++        if self._video is not None:
++            self._video.add()
+         return not self.over
+ 
+     def status(self) -> dict:
+@@ -324,6 +331,9 @@
+         return out
+ 
+     def close(self) -> None:
++        if self._video is not None:
++            self._video.close()
++            self._video = None
+         if self.calibrated_cameras is not None:
+             self.calibrated_cameras.close()
+             self.calibrated_cameras = None
+@@ -331,3 +341,40 @@
+             self.env.close()
+         except Exception:  # noqa: BLE001
+             pass
++
++
++class _Video:
++    """Local addition, not part of the official harness: the two cameras after every control step, for
++    replay pages.  On only when $FASTRUA_VIDEO_DIR is set.  Writes
++    $FASTRUA_VIDEO_DIR/<task>_s<seed>-<time>/{agentview,wrist}/NNNN.jpg (step NNNN, 0 = after settling)
++    and index.jsonl (step, wall time, success).  It only renders pictures; the physics is not touched,
++    and nothing of it reaches the model.  A frame that fails is skipped with a printed note."""
++
++    def __init__(self, sim: "LiberoSim", seed: int):
++        import cv2
++        self.cv2, self.sim = cv2, sim
++        self.dir = os.path.join(os.environ["FASTRUA_VIDEO_DIR"], f"{sim.task}_s{int(seed)}-{time.strftime('%Y%m%dT%H%M%S')}")
++        for cam in P.CAMERAS:
++            os.makedirs(os.path.join(self.dir, cam), exist_ok=True)
++        self.px = int(os.environ.get("FASTRUA_VIDEO_SIZE", "320"))
++        self.index = open(os.path.join(self.dir, "index.jsonl"), "a", encoding="utf-8")
++        self.add()
++
++    def add(self) -> None:
++        s = self.sim
++        try:
++            for cam in P.CAMERAS:
++                rgb = s.rs.sim.render(width=s.size, height=s.size, camera_name=P.CAMERAS[cam])[::-1]
++                img = self.cv2.resize(np.ascontiguousarray(rgb), (self.px, self.px), interpolation=self.cv2.INTER_AREA)
++                self.cv2.imwrite(os.path.join(self.dir, cam, f"{s.steps:04d}.jpg"), img[..., ::-1],
++                                 [self.cv2.IMWRITE_JPEG_QUALITY, 85])
++            self.index.write(json.dumps({"step": s.steps, "t": time.time(), "success": bool(s.success)}) + "\n")
++            self.index.flush()
++        except Exception as e:  # noqa: BLE001
++            print(f"[video] step {s.steps}: frame not saved: {e!r}", flush=True)
++
++    def close(self) -> None:
++        try:
++            self.index.close()
++        except Exception:  # noqa: BLE001
++            pass

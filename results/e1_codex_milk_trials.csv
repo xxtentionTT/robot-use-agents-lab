@@ -1,0 +1,6 @@
+seed,success,term,turns,active_s,wall_s,robot_s,n_cmds,moves,servo_cmds,grip_cmds,closes,failed_grasps,senses,reads,code_cmds,images_viewed,new_py,tok_in_M,cache_pct,tok_out_k,reason_k
+0,True,self_finished,36,335,370,32.5,62,7,0,3,1,0,40,11,0,12,0,1.11,97,6.9,2.9
+1,True,self_finished,98,1001,1034,108.0,92,26,11,5,4,3,56,1,1,15,0,4.68,99,19.9,11.5
+2,True,self_finished,37,374,406,34.5,68,8,0,3,1,0,51,5,0,8,0,1.3,97,8.4,4.1
+3,True,self_finished,56,651,684,57.8,85,13,1,5,2,1,53,5,8,13,0,2.29,98,14.0,6.7
+4,True,self_finished,47,536,569,45.0,93,11,2,3,1,0,68,10,0,12,0,1.87,97,12.2,5.4

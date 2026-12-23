@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fast-RUA 回放 · __TITLE__</title>
+<meta name="claude:search" content="Replay page for one Fast-RUA robot episode in the LIBERO simulator: two synchronized camera videos with a colour-coded timeline of the model's turns and robot calls, and a turn list with the code the model wrote, the robot's replies and the pictures it saw. Like a game replay or a debugger timeline for a robot agent.">
+<style>
+:root{
+  --bg:#f6f5f1; --panel:#ffffff; --ink:#1d1d1b; --mute:#6b6a65; --line:#e3e1da;
+  --read:#3b6fd8; --sense:#0f8f82; --move:#e07a1f; --grip:#8a4fd1; --code:#2f9a3d; --check:#b5651d; --other:#7c7c7c; --think:#c9c6bd;
+  --ok:#1f8a4c; --bad:#c23b32; --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+header{padding:18px 24px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+header .kicker{font-size:12px;color:var(--mute);letter-spacing:.04em}
+header h1{margin:2px 0 10px;font-size:22px;font-weight:650}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;background:#fafaf7}
+.chip b{font-weight:650}
+.chip.ok{background:#e8f5ec;border-color:#bfe2cb;color:var(--ok)}
+.chip.bad{background:#fbe9e7;border-color:#f0c4bf;color:var(--bad)}
+main{display:grid;grid-template-columns:minmax(420px,1.05fr) minmax(380px,1fr);gap:18px;padding:18px 24px;align-items:start}
+@media (max-width:980px){main{grid-template-columns:1fr}.stage{position:static!important}}
+.stage{position:sticky;top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.player{padding:12px}
+.screen{position:relative;background:#111;border-radius:8px;overflow:hidden;aspect-ratio:1/1;max-height:72vh;margin:0 auto}
+.screen video{display:block;width:100%;height:100%;object-fit:contain;background:#111}
+.screen .pip{position:absolute;right:10px;bottom:10px;width:32%;aspect-ratio:1/1;border:2px solid #fff;border-radius:6px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.4);cursor:pointer}
+.screen .pip video{width:100%;height:100%}
+.screen .cam{position:absolute;left:8px;top:8px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);padding:2px 7px;border-radius:4px}
+.screen .pip .cam{left:4px;top:4px}
+.status{position:absolute;left:8px;right:8px;top:36px;display:flex;justify-content:flex-start;pointer-events:none}
+.status span{font-size:12.5px;color:#fff;background:rgba(0,0,0,.62);padding:4px 9px;border-radius:5px;max-width:65%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls{display:flex;align-items:center;gap:8px;margin:10px 0 6px;flex-wrap:wrap}
+button,select{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 11px;cursor:pointer;color:var(--ink)}
+button:hover{background:#f2f1ec}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.time{font-family:var(--mono);font-size:12.5px;color:var(--mute);margin-left:auto}
+.bar{position:relative;height:44px;margin-top:6px;cursor:pointer;user-select:none}
+.bar .lane{position:absolute;left:0;right:0;top:14px;height:16px;background:var(--think);border-radius:4px;overflow:hidden}
+.bar .seg{position:absolute;top:0;height:100%}
+.bar .ms{position:absolute;top:2px;bottom:2px;width:2px;background:var(--ink)}
+.bar .ms i{position:absolute;top:-1px;left:4px;font-style:normal;font-size:10.5px;white-space:nowrap;color:var(--ink)}
+.bar .ms.low i{top:auto;bottom:-3px}
+.bar .ms.r i{left:auto;right:4px}
+.bar .head{position:absolute;top:8px;bottom:8px;width:2px;background:#d6262b;box-shadow:0 0 0 1px #fff}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.note{font-size:12.5px;color:var(--mute);margin:8px 2px 0}
+.list{display:flex;flex-direction:column;gap:10px}
+.turn{padding:11px 13px;cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.turn:hover{border-color:#cfccc2}
+.turn.active{border-color:var(--ink);box-shadow:0 0 0 2px rgba(29,29,27,.12)}
+.turn .th{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}
+.turn .th b{color:var(--ink);font-size:13.5px}
+.kd{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;color:#fff}
+.msg{margin:7px 0 2px;padding:7px 10px;background:#f4f3ee;border-left:3px solid var(--ink);border-radius:4px;font-size:13.5px}
+.cmd{margin-top:7px;border-radius:6px;overflow:hidden;border:1px solid #2b2b28}
+.cmd summary{list-style:none;cursor:pointer;background:#1e1e1c;color:#ecebe6;font-family:var(--mono);font-size:12px;padding:6px 9px;display:flex;gap:8px;align-items:flex-start}
+.cmd summary::-webkit-details-marker{display:none}
+.cmd summary .k{flex:none;width:8px;height:8px;border-radius:50%;margin-top:4px}
+.cmd summary .c{flex:1;white-space:pre-wrap;word-break:break-all}
+.cmd summary .d{flex:none;color:#a3a29b}
+.cmd pre{margin:0;background:#11110f;color:#cfcec7;font-family:var(--mono);font-size:11.5px;padding:8px 10px;max-height:320px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.cmd.fail summary{background:#3a1d1b}
+.think pre{max-height:220px}
+.imgs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.imgs figure{margin:0;width:31%;min-width:110px}
+.imgs img{width:100%;border-radius:5px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.imgs figcaption{font-size:10.5px;color:var(--mute);font-family:var(--mono);word-break:break-all}
+.sub{font-size:12px;color:var(--mute);margin-top:6px}
+details.raw{margin-top:6px}
+details.raw summary{font-size:12px;color:var(--mute);cursor:pointer}
+details.raw pre{background:#11110f;color:#cfcec7;font:11.5px/1.45 var(--mono);padding:8px 10px;border-radius:6px;max-height:260px;overflow:auto;white-space:pre-wrap}
+.files{margin:0 24px 30px;padding:14px}
+.files h2,.final h2{font-size:16px;margin:0 0 8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.tabs button{font-family:var(--mono);font-size:12px;padding:3px 9px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.files pre{background:#11110f;color:#cfcec7;font:12px/1.5 var(--mono);padding:12px;border-radius:8px;max-height:460px;overflow:auto;white-space:pre-wrap;margin:0}
+.final{margin:0 24px 14px;padding:14px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;flex-direction:column}
+.lb img{max-width:92vw;max-height:84vh;border-radius:6px}
+.lb div{color:#ddd;font-family:var(--mono);font-size:12px;margin-top:8px}
+.prompt pre{white-space:pre-wrap;font:12.5px/1.5 var(--mono);background:#f4f3ee;padding:8px 10px;border-radius:6px;margin:6px 0 0}
+.code pre{margin:7px 0 0;background:#11110f;color:#e7e6df;font:12px/1.5 var(--mono);padding:8px 10px;border-radius:6px;white-space:pre-wrap;word-break:break-all;max-height:360px;overflow:auto}
+.reply pre{margin:6px 0 0;background:#f4f3ee;font:12px/1.5 var(--mono);padding:8px 10px;border-radius:6px;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto}
+.reply .hl{color:var(--bad);font-weight:650}
+.calls{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.calls span{font:11.5px/1.4 var(--mono);color:#fff;border-radius:4px;padding:1px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calls span.fail{outline:2px solid var(--bad);outline-offset:1px}
+.diag{margin:0 24px 14px;padding:12px 14px;border-left:4px solid var(--bad)}
+.diag.ok{border-left-color:var(--ok)}
+.diag h2{font-size:15px;margin:0 0 4px}
+*{min-width:0}
+@media (max-width:980px){main{grid-template-columns:minmax(0,1fr)!important}}
+@media (max-width:600px){main{padding:12px}header{padding:14px 12px 10px}.diag,.final,.files{margin-left:12px;margin-right:12px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Fast-RUA 回合回放 · <span id="suiteline"></span></div>
+  <h1 id="title"></h1>
+  <div class="chips" id="chips"></div>
+</header>
+<section class="card diag" id="diag" hidden></section>
+<main>
+  <section class="stage">
+    <div class="card player">
+      <div class="screen">
+        <video id="vMain" muted playsinline preload="auto"></video>
+        <span class="cam" id="camMain"></span>
+        <div class="status"><span id="status"></span></div>
+        <div class="pip" id="pip" title="点击交换主画面和小画面"><video id="vPip" muted playsinline preload="auto"></video><span class="cam" id="camPip"></span></div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="play">▶ 播放</button>
+        <select id="speed" title="播放速度">
+          <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+        </select>
+        <select id="mode" title="跳过哪些时段">
+          <option value="all">完整时间线</option>
+          <option value="skipthink" selected>跳过思考停顿</option>
+          <option value="motion">只看机器人动作</option>
+        </select>
+        <label style="font-size:12.5px;color:var(--mute)"><input type="checkbox" id="follow" checked> 右侧跟随</label>
+        <span class="time" id="time">0:00 / 0:00</span>
+      </div>
+      <div class="bar" id="bar"><div class="lane" id="lane"></div><div class="head" id="head"></div></div>
+      <div class="legend" id="legend"></div>
+      <p class="note" id="clocknote"></p>
+    </div>
+  </section>
+  <section class="list" id="list"></section>
+</main>
+<section class="card final" id="final"></section>
+<section class="card files">
+  <h2>模型收到的说明</h2>
+  <p class="sub" style="margin:0 0 8px">系统提示词（harness 的 LIBERO 精简版，每回合相同）和这一回合的任务卡片（第一条用户消息）。</p>
+  <div class="tabs" id="tabs"></div>
+  <pre id="filebox"></pre>
+</section>
+<div class="lb" id="lb"><img id="lbimg" alt=""><div id="lbcap"></div></div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const KIND = {look:['看图 look','var(--read)'], sense:['感知 measure / find / to_world','var(--sense)'], move:['移动 goto / arc / home','var(--move)'], grip:['夹爪 gripper','var(--grip)'], other:['其他','var(--other)']};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = t => { t = Math.max(0, t||0); const m = Math.floor(t/60), s = Math.floor(t%60); return m + ':' + String(s).padStart(2,'0'); };
+const HL = /BLOCKED|slipped|NOT FOUND|nothing found|short of target|EpisodeOver|SUCCESS|step budget is used up/;
+const hl = txt => esc(txt).split('\n').map(l => HL.test(l) ? `<span class="hl">${l}</span>` : l).join('\n');
+
+// ---------- header ----------
+$('title').textContent = D.instruction;
+$('suiteline').textContent = `${D.task} · 种子 ${D.seed}（初始状态 ${D.init_state}）· ${D.model}`;
+const chips = [];
+chips.push(`<span class="chip ${D.success ? 'ok' : 'bad'}"><b>${D.success ? '成功' : '失败'}</b> · ${esc(D.end_text)}</span>`);
+chips.push(`<span class="chip"><b>${D.turns.length}</b> 轮 · 每轮一段 python 代码</span>`);
+chips.push(`<span class="chip">仿真 <b>${D.step} / ${D.limit}</b> 步（${(D.step*0.05).toFixed(1)} 秒机器人时间）</span>`);
+chips.push(`<span class="chip">整个回合 <b>${D.wall_s}</b> 秒（墙钟，含开仿真 ${D.open_s} 秒）</span>`);
+chips.push(`<span class="chip">模型用时中位 <b>${D.turn_s_median}</b> 秒 / 轮</span>`);
+chips.push(`<span class="chip">输出 <b>${D.tokens_out}</b> token（平均 ${D.tokens_out_mean} / 轮）</span>`);
+$('chips').innerHTML = chips.join('');
+if (D.diag){ $('diag').hidden = false; $('diag').classList.toggle('ok', !!D.success); $('diag').innerHTML = `<h2>${D.success ? '这一回合' : '为什么失败'}</h2><div>${esc(D.diag)}</div>`; }
+$('clocknote').textContent = D.clock_note;
+
+// ---------- videos ----------
+const camNames = Object.keys(D.videos);
+let mainCam = camNames[0], pipCam = camNames[1];
+const vMain = $('vMain'), vPip = $('vPip');
+function setCams(){
+  if (!mainCam) { $('pip').style.display = 'none'; $('camMain').textContent = '没有视频'; return; }
+  vMain.src = D.videos[mainCam]; $('camMain').textContent = mainCam;
+  if (pipCam){ vPip.src = D.videos[pipCam]; $('camPip').textContent = pipCam; } else { $('pip').style.display='none'; }
+}
+setCams();
+$('pip').onclick = () => { const t = vMain.currentTime, playing = !vMain.paused; [mainCam, pipCam] = [pipCam, mainCam]; setCams();
+  vMain.addEventListener('loadedmetadata', () => { vMain.currentTime = t; vPip.currentTime = t; applyRate(); if (playing) { vMain.play(); vPip.play(); } }, {once:true}); };
+function applyRate(){ const r = +$('speed').value; vMain.playbackRate = r; vPip.playbackRate = r; }
+$('speed').onchange = applyRate;
+$('play').onclick = () => { if (vMain.paused) { vMain.play().catch(()=>{}); vPip.play().catch(()=>{}); } else { vMain.pause(); vPip.pause(); } };
+vMain.onplay = () => { $('play').textContent = '❚❚ 暂停'; applyRate(); };
+vMain.onpause = () => { $('play').textContent = '▶ 播放'; vPip.pause(); };
+let guard = 0;
+function seek(t){ t = Math.max(0, Math.min(D.duration - 0.05, t)); guard = performance.now() + 700; vMain.currentTime = t; if (pipCam) vPip.currentTime = t; tick(true); }
+
+// ---------- intervals ----------
+const cmds = D.turns.flatMap(t => t.cmds.map(c => ({...c, turn: t.i})));
+const motion = cmds.filter(c => c.kind === 'move' || c.kind === 'grip');
+function keepIntervals(){
+  const m = $('mode').value;
+  if (m === 'all') return null;
+  const src = m === 'motion' ? motion : cmds;
+  const iv = src.map(c => [c.t0 - 0.6, c.t1 + 0.4]).sort((a,b)=>a[0]-b[0]);
+  const merged = [];
+  for (const x of iv){ const l = merged[merged.length-1]; if (l && x[0] <= l[1]) l[1] = Math.max(l[1], x[1]); else merged.push(x.slice()); }
+  return merged;
+}
+let KEEP = keepIntervals();
+$('mode').onchange = () => { KEEP = keepIntervals(); };
+
+// ---------- timeline bar ----------
+const lane = $('lane'), T = D.duration;
+const pct = t => (100 * t / T) + '%';
+for (const c of cmds){
+  const s = document.createElement('div'); s.className = 'seg';
+  s.style.left = pct(c.t0); s.style.width = `max(2px, ${100*(c.t1-c.t0)/T}%)`; s.style.background = c.failed ? 'var(--bad)' : KIND[c.kind][1];
+  s.title = c.cmd; lane.appendChild(s);
+}
+D.milestones.forEach((m, k) => { const e = document.createElement('div'); e.className = 'ms' + (k % 2 ? ' low' : '') + (m.t > 0.8 * T ? ' r' : ''); e.style.left = pct(m.t); e.innerHTML = `<i>${esc(m.label)}</i>`; $('bar').appendChild(e); });
+$('bar').onclick = e => { const r = $('bar').getBoundingClientRect(); seek(T * (e.clientX - r.left) / r.width); };
+$('legend').innerHTML = Object.entries(KIND).filter(([k]) => cmds.some(c => c.kind === k)).map(([k,[n,c]]) => `<span><i style="background:${c}"></i>${n}</span>`).join('') + `<span><i style="background:var(--bad)"></i>被挡住 / 没到位</span><span><i style="background:var(--think)"></i>模型思考（仿真暂停）</span>`;
+
+// ---------- turn list ----------
+const list = $('list');
+const intro = document.createElement('div'); intro.className = 'card turn prompt';
+intro.innerHTML = `<div class="th"><b>任务卡片</b> · 回合开始时模型收到的第一条消息（附正面和手腕两张初始画面）</div><pre>${esc(D.card)}</pre>`;
+intro.onclick = () => seek(0);
+list.appendChild(intro);
+const cards = [];
+for (const t of D.turns){
+  const el = document.createElement('div'); el.className = 'card turn'; el.dataset.i = t.i;
+  const kinds = t.kinds.map(k => `<span class="kd" style="background:${KIND[k][1]}">${KIND[k][0].split(' ')[0]}</span>`).join(' ') + (t.blocked ? ` <span class="kd" style="background:var(--bad)">被挡住 ×${t.blocked}</span>` : '');
+  let h = `<div class="th"><b>第 ${t.i} 轮</b><span>${fmt(t.think0)}</span><span>思考 ${t.sec} 秒 · 输出 ${t.out_tok} token</span><span>第 ${t.step0}→${t.step1} 步</span>${kinds}</div>`;
+  h += `<div class="code"><pre>${esc(t.code || '（没有代码）')}</pre></div>`;
+  if (t.cmds.length) h += `<div class="calls">` + t.cmds.map(c => `<span class="${c.failed?'fail':''}" style="background:${KIND[c.kind][1]}" title="${esc(c.cmd)}">${esc(c.short)}${c.steps ? ' · ' + c.steps + ' 步' : ''}</span>`).join('') + `</div>`;
+  h += `<details class="reply" ${t.reply_open ? 'open' : ''}><summary class="sub" style="cursor:pointer">机器人的回复（执行结果原文）</summary><pre>${hl(t.reply)}</pre></details>`;
+  if (t.images.length){
+    h += `<div class="sub">这一轮 robot.look() 返回给模型的画面：</div><div class="imgs">` + t.images.filter(n => D.imgs[n]).map(n => `<figure><img loading="lazy" src="${D.imgs[n].src}" data-cap="${esc(D.imgs[n].label)}" alt="${esc(D.imgs[n].label)}"><figcaption>${esc(D.imgs[n].label)}</figcaption></figure>`).join('') + `</div>`;
+  }
+  el.innerHTML = h;
+  el.addEventListener('click', e => { if (e.target.closest('summary,img,details,pre')) return; seek(t.call); });
+  list.appendChild(el); cards.push(el);
+}
+list.addEventListener('click', e => { const im = e.target.closest('.imgs img'); if (!im) return; $('lbimg').src = im.src; $('lbcap').textContent = im.dataset.cap; $('lb').style.display = 'flex'; });
+$('lb').onclick = () => $('lb').style.display = 'none';
+
+// ---------- final + files ----------
+$('final').innerHTML = `<h2>回合结束</h2><div class="msg">${esc(D.final)}</div>`;
+const fnames = Object.keys(D.files);
+$('tabs').innerHTML = fnames.map((f,i) => `<button data-f="${esc(f)}" class="${i?'':'on'}">${esc(f)}</button>`).join('');
+const showFile = f => { $('filebox').textContent = D.files[f]; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.f === f)); };
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) showFile(b.dataset.f); };
+if (fnames.length) showFile(fnames[0]);
+
+// ---------- clock ----------
+let lastActive = -1;
+function tick(force){
+  const t = vMain.currentTime || 0;
+  if (!vMain.paused && KEEP && performance.now() > guard){
+    const inKeep = KEEP.some(([a,b]) => t >= a && t <= b);
+    if (!inKeep){ const nxt = KEEP.find(([a]) => a > t); if (nxt) { seek(nxt[0]); return; } }
+  }
+  if (pipCam && Math.abs(vPip.currentTime - vMain.currentTime) > 0.25) vPip.currentTime = vMain.currentTime;
+  $('head').style.left = pct(t);
+  $('time').textContent = `${fmt(t)} / ${fmt(T)}`;
+  const run = cmds.filter(c => t >= c.t0 - 0.03 && t <= c.t1 + 0.03);
+  let st;
+  if (run.length){ const c = run[run.length-1]; st = `第 ${c.turn} 轮 · 正在执行：${c.short}`; }
+  else { const tn = [...D.turns].reverse().find(x => x.think0 <= t); st = tn && t < tn.call ? `模型在想第 ${tn.i} 轮的代码 · 仿真暂停，画面静止` : (t >= D.end_t - 0.1 ? D.end_text : '仿真暂停，画面静止'); }
+  $('status').textContent = st;
+  let idx = -1; D.turns.forEach((x,k) => { if (x.think0 <= t + 0.01) idx = k; });
+  if (idx !== lastActive || force){
+    cards.forEach((c,k) => c.classList.toggle('active', k === idx));
+    if (idx >= 0 && $('follow').checked) cards[idx].scrollIntoView({block:'nearest', behavior: force ? 'auto' : 'smooth'});
+    lastActive = idx;
+  }
+}
+(function loop(){ tick(false); requestAnimationFrame(loop); })();
+}
+</script>
+</body>
+</html>

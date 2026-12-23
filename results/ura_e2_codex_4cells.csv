@@ -1,0 +1,5 @@
+cell,uni_result,uni_wall_s,uni_first_move_s,uni_steps,step_budget,uni_moves,uni_moves_reached,uni_grasps,uni_locate,uni_locate_rejected,uni_shell,openrua_result,openrua_active_s,openrua_grasps,ora_result,ora_wall_s,ora_steps,ora_calls
+牛奶 swap 7,成功,437.3,314.7,141,280,10,7,1,17,14,5,成功,335,1,成功,128.8,133,18
+牛奶 task 4,成功,562.6,124.5,250,280,19,7,2,37,25,7,成功,723,4,成功,203.7,190,19
+碗 swap 0（两者之间）,失败,404.3,177.5,220,220,15,9,4,31,21,4,成功,563,1,成功,117.0,169,16
+碗 task 0（不在两者之间）,中断（Codex 额度用完）,356.4,79.7,201,220,13,3,1,33,21,3,成功,533,1,成功,964.4,1309,101

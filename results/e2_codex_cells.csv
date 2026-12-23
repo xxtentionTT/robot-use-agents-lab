@@ -1,0 +1,9 @@
+cell,suite,task,instr,success,term,turns,active_s,closes,views,tok_in_M,tok_out_k,judge_success_s
+牛奶 swap 7,libero_object_swap,7,Pick the milk and place it in the basket,True,self_finished,36,335,1,12,1.11,6.9,268.0
+牛奶 task 4,libero_object_task,4,Pick the milk and place it in the basket,True,self_finished,72,723,4,14,2.78,13.2,680.0
+碗 swap 0,libero_spatial_swap,0,Pick the akita black bowl between the plate and the ramekin and place it on the plate,True,self_finished,39,563,1,10,1.41,11.2,446.0
+碗 task 0,libero_spatial_task,0,Pick the akita black bowl not between the plate and the ramekin and place it on the plate,True,self_finished,42,533,1,10,1.41,11.1,448.0
+开炉子 swap 7,libero_goal_swap,7,Turn on the stove,True,self_finished,21,321,0,5,0.51,6.4,251.0
+关炉子 task 7,libero_goal_task,7,Turn off the stove,True,wall_clock_cap,127,1500,3,24,7.95,25.3,347.0
+两件 swap 0,libero_10_swap,0,put both the alphabet soup and the tomato sauce in the basket,False,wall_clock_cap,79,1500,1,13,4.3,22.2,
+两件 task 0,libero_10_task,0,put both the cream cheese and the tomato sauce in the basket,False,wall_clock_cap,79,1500,3,19,3.55,16.9,

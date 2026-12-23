@@ -1,0 +1,9 @@
+cell,ora_zs_ok,ora_zs_s,ora_zs_calls,ora_zs_robot_s,ora_nc_ok,ora_nc_s,ora_nc_calls,ora_nc_robot_s,codex_ok,codex_term,codex_s,codex_turns,codex_judge_s
+牛奶 swap 7,True,129,18,6.65,True,108,16,7.1,True,self_finished,335,36,268.0
+牛奶 task 4（换名）,True,204,19,9.5,True,235,27,7.4,True,self_finished,723,72,680.0
+碗 swap 0（在两者之间）,True,117,16,8.45,True,220,27,7.7,True,self_finished,563,39,446.0
+碗 task 0（不在两者之间）,True,964,101,65.45,False,433,49,500.0,True,self_finished,533,42,448.0
+开炉子 swap 7,True,145,15,5.95,True,217,29,9.2,True,self_finished,321,21,251.0
+关炉子 task 7,True,80,15,5.4,True,138,16,3.65,True,wall_clock_cap,1500,127,347.0
+两件物体 swap 0,True,281,34,31.9,True,282,39,37.0,False,wall_clock_cap,1500,79,
+两件物体 task 0,True,186,36,20.65,True,140,27,17.25,False,wall_clock_cap,1500,79,

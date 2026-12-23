@@ -1,0 +1,9 @@
+cell,uni_ds_result,uni_ds_s,uni_ds_first_move_s,uni_ds_steps,step_budget,uni_ds_end,uni_ds_moves,uni_ds_grasps,uni_ds_locate,uni_ds_locate_rej,uni_ds_llm_calls,uni_ds_tok_in_M,uni_ds_tok_out_k,ora_ds_result,ora_ds_s,ora_ds_steps,ora_ds_calls,ora_tok_in_M,uni_codex_result,uni_codex_s,uni_codex_steps,openrua_codex_result,openrua_codex_s
+牛奶 swap 7,成功,299.8,97.56,187,280,completion_claimed,12,1,25,8,99,8.42,54.2,成功,128.8,133,18,1.21,成功,437.3,141.0,成功,335
+牛奶 task 4,成功,313.9,129.81,153,280,completion_claimed,11,1,13,5,80,6.69,67.7,成功,203.7,190,19,1.68,成功,562.6,250.0,成功,723
+碗 swap 0（之间）,成功,196.1,57.63,150,220,completion_claimed,10,1,9,3,67,4.64,34.9,成功,117.0,169,16,1.13,失败,404.3,220.0,成功,563
+碗 task 0（不在之间）,失败,249.5,93.81,20,220,agent_stopped_early,1,0,14,7,43,2.29,59.8,成功,964.4,1309,101,19.27,中断（Codex 额度用完）,356.4,201.0,成功,533
+开炉子 swap 7,成功,147.7,61.51,148,300,completion_claimed,9,1,3,1,52,2.92,27.2,成功,145.2,119,15,0.96,未跑,,,成功,321
+关炉子 task 7,失败,116.0,28.11,119,300,agent_stopped_early,7,1,3,0,44,1.98,20.6,成功,80.4,108,15,0.83,未跑,,,成功,1500
+两件 swap 0,失败,435.5,77.15,520,520,agent_stopped_early,34,3,9,3,148,16.14,67.2,成功,281.3,638,34,4.14,未跑,,,失败,1500
+两件 task 0,成功,453.0,115.99,335,520,completion_claimed,20,2,12,7,129,15.41,93.3,成功,185.7,413,36,3.82,未跑,,,失败,1500

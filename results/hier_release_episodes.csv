@@ -1,0 +1,201 @@
+task,init,mode,success,planner_ok,cat,release
+0,0,plan_vocab,True,True,success,False
+0,1,plan_vocab,False,True,step 2 failed,False
+0,2,plan_vocab,True,True,success,False
+0,3,plan_vocab,True,True,success,False
+0,4,plan_vocab,True,True,success,False
+0,0,plan_table,False,True,step 2 failed,False
+0,1,plan_table,False,True,first object lost,False
+0,2,plan_table,True,True,success,False
+0,3,plan_table,False,True,first object lost,False
+0,4,plan_table,False,True,step 2 failed,False
+1,0,plan_vocab,False,False,planner wrong,False
+1,1,plan_vocab,False,False,planner wrong,False
+1,2,plan_vocab,False,False,planner wrong,False
+1,3,plan_vocab,False,False,planner wrong,False
+1,4,plan_vocab,False,False,planner wrong,False
+1,0,plan_table,True,True,success,False
+1,1,plan_table,True,True,success,False
+1,2,plan_table,True,True,success,False
+1,3,plan_table,True,True,success,False
+1,4,plan_table,True,True,success,False
+2,0,plan_vocab,True,True,success,False
+2,1,plan_vocab,True,True,success,False
+2,2,plan_vocab,True,True,success,False
+2,3,plan_vocab,False,True,step 2 failed,False
+2,4,plan_vocab,True,True,success,False
+2,0,plan_table,False,True,step 2 failed,False
+2,1,plan_table,True,True,success,False
+2,2,plan_table,True,True,success,False
+2,3,plan_table,True,True,success,False
+2,4,plan_table,True,True,success,False
+3,0,plan_vocab,True,True,success,False
+3,1,plan_vocab,True,True,success,False
+3,2,plan_vocab,True,True,success,False
+3,3,plan_vocab,True,True,success,False
+3,4,plan_vocab,True,True,success,False
+3,0,plan_table,True,True,success,False
+3,1,plan_table,True,True,success,False
+3,2,plan_table,True,True,success,False
+3,3,plan_table,True,True,success,False
+3,4,plan_table,True,True,success,False
+5,0,plan_vocab,False,False,planner wrong,False
+5,1,plan_vocab,False,False,planner wrong,False
+5,2,plan_vocab,False,False,planner wrong,False
+5,3,plan_vocab,False,False,planner wrong,False
+5,4,plan_vocab,False,False,planner wrong,False
+5,0,plan_table,False,True,step 2 failed,False
+5,1,plan_table,False,False,planner wrong,False
+5,2,plan_table,False,True,first object lost,False
+5,3,plan_table,True,True,success,False
+5,4,plan_table,False,True,step 1 failed,False
+6,0,plan_vocab,True,True,success,False
+6,1,plan_vocab,True,True,success,False
+6,2,plan_vocab,False,True,step 2 failed,False
+6,3,plan_vocab,True,True,success,False
+6,4,plan_vocab,True,True,success,False
+6,0,plan_table,True,True,success,False
+6,1,plan_table,True,True,success,False
+6,2,plan_table,True,True,success,False
+6,3,plan_table,True,True,success,False
+6,4,plan_table,False,True,first object lost,False
+7,0,plan_vocab,False,False,planner wrong,False
+7,1,plan_vocab,False,False,planner wrong,False
+7,2,plan_vocab,False,False,planner wrong,False
+7,3,plan_vocab,False,False,planner wrong,False
+7,4,plan_vocab,False,False,planner wrong,False
+7,0,plan_table,False,True,first object lost,False
+7,1,plan_table,False,True,first object lost,False
+7,2,plan_table,True,True,success,False
+7,3,plan_table,True,True,success,False
+7,4,plan_table,True,True,success,False
+8,0,plan_vocab,True,True,success,False
+8,1,plan_vocab,True,True,success,False
+8,2,plan_vocab,True,True,success,False
+8,3,plan_vocab,True,True,success,False
+8,4,plan_vocab,True,True,success,False
+8,0,plan_table,True,True,success,False
+8,1,plan_table,True,True,success,False
+8,2,plan_table,True,True,success,False
+8,3,plan_table,True,True,success,False
+8,4,plan_table,True,True,success,False
+9,0,plan_vocab,True,True,success,False
+9,1,plan_vocab,False,True,first object lost,False
+9,2,plan_vocab,True,True,success,False
+9,3,plan_vocab,True,True,success,False
+9,4,plan_vocab,False,True,first object lost,False
+9,0,plan_table,False,True,first object lost,False
+9,1,plan_table,True,True,success,False
+9,2,plan_table,False,True,first object lost,False
+9,3,plan_table,False,True,first object lost,False
+9,4,plan_table,False,True,first object lost,False
+4,0,plan_vocab,True,True,success,False
+4,0,plan_table,True,True,success,False
+4,1,plan_vocab,True,True,success,False
+4,1,plan_table,True,True,success,False
+4,2,plan_vocab,True,True,success,False
+4,2,plan_table,True,True,success,False
+4,3,plan_vocab,True,True,success,False
+4,3,plan_table,True,True,success,False
+4,4,plan_vocab,True,True,success,False
+4,4,plan_table,True,True,success,False
+0,0,plan_vocab,True,True,success,True
+0,1,plan_vocab,True,True,success,True
+0,2,plan_vocab,True,True,success,True
+0,3,plan_vocab,True,True,success,True
+0,4,plan_vocab,True,True,success,True
+0,0,plan_table,True,True,success,True
+0,1,plan_table,True,True,success,True
+0,2,plan_table,True,True,success,True
+0,3,plan_table,True,True,success,True
+0,4,plan_table,True,True,success,True
+1,0,plan_vocab,False,False,planner wrong,True
+1,1,plan_vocab,False,False,planner wrong,True
+1,2,plan_vocab,False,False,planner wrong,True
+1,3,plan_vocab,False,False,planner wrong,True
+1,4,plan_vocab,False,False,planner wrong,True
+1,0,plan_table,True,True,success,True
+1,1,plan_table,True,True,success,True
+1,2,plan_table,True,True,success,True
+1,3,plan_table,True,True,success,True
+1,4,plan_table,True,True,success,True
+2,0,plan_vocab,True,True,success,True
+2,1,plan_vocab,False,True,step 2 failed,True
+2,2,plan_vocab,True,True,success,True
+2,3,plan_vocab,False,True,step 2 failed,True
+2,4,plan_vocab,True,True,success,True
+2,0,plan_table,False,True,step 2 failed,True
+2,1,plan_table,False,True,step 2 failed,True
+2,2,plan_table,False,True,step 2 failed,True
+2,3,plan_table,True,True,success,True
+2,4,plan_table,True,True,success,True
+3,0,plan_vocab,True,True,success,True
+3,1,plan_vocab,False,True,step 1 failed,True
+3,2,plan_vocab,True,True,success,True
+3,3,plan_vocab,False,True,step 2 failed,True
+3,4,plan_vocab,True,True,success,True
+3,0,plan_table,True,True,success,True
+3,1,plan_table,True,True,success,True
+3,2,plan_table,True,True,success,True
+3,3,plan_table,True,True,success,True
+3,4,plan_table,True,True,success,True
+4,0,plan_vocab,True,True,success,True
+4,1,plan_vocab,True,True,success,True
+4,2,plan_vocab,False,True,step 2 failed,True
+4,3,plan_vocab,False,True,step 2 failed,True
+4,4,plan_vocab,True,True,success,True
+4,0,plan_table,False,True,step 2 failed,True
+4,1,plan_table,True,True,success,True
+4,2,plan_table,True,True,success,True
+4,3,plan_table,True,True,success,True
+4,4,plan_table,True,True,success,True
+5,0,plan_vocab,False,False,planner wrong,True
+5,1,plan_vocab,False,False,planner wrong,True
+5,2,plan_vocab,False,False,planner wrong,True
+5,3,plan_vocab,False,False,planner wrong,True
+5,4,plan_vocab,False,False,planner wrong,True
+5,0,plan_table,True,True,success,True
+5,1,plan_table,False,False,planner wrong,True
+5,2,plan_table,False,True,step 1 failed,True
+5,3,plan_table,False,True,step 2 failed,True
+5,4,plan_table,True,True,success,True
+6,0,plan_vocab,True,True,success,True
+6,1,plan_vocab,True,True,success,True
+6,2,plan_vocab,True,True,success,True
+6,3,plan_vocab,True,True,success,True
+6,4,plan_vocab,False,True,step 2 failed,True
+6,0,plan_table,True,True,success,True
+6,1,plan_table,True,True,success,True
+6,2,plan_table,True,True,success,True
+6,3,plan_table,True,True,success,True
+6,4,plan_table,False,True,step 1 failed,True
+7,0,plan_vocab,False,False,planner wrong,True
+7,1,plan_vocab,False,False,planner wrong,True
+7,2,plan_vocab,False,False,planner wrong,True
+7,3,plan_vocab,False,False,planner wrong,True
+7,4,plan_vocab,False,False,planner wrong,True
+7,0,plan_table,True,True,success,True
+7,1,plan_table,True,True,success,True
+7,2,plan_table,True,True,success,True
+7,3,plan_table,True,True,success,True
+7,4,plan_table,True,True,success,True
+8,0,plan_vocab,False,True,step 2 failed,True
+8,1,plan_vocab,True,True,success,True
+8,2,plan_vocab,True,True,success,True
+8,3,plan_vocab,True,True,success,True
+8,4,plan_vocab,True,True,success,True
+8,0,plan_table,True,True,success,True
+8,1,plan_table,True,True,success,True
+8,2,plan_table,True,True,success,True
+8,3,plan_table,False,True,step 2 failed,True
+8,4,plan_table,True,True,success,True
+9,0,plan_vocab,True,True,success,True
+9,1,plan_vocab,True,True,success,True
+9,2,plan_vocab,True,True,success,True
+9,3,plan_vocab,True,True,success,True
+9,4,plan_vocab,True,True,success,True
+9,0,plan_table,True,True,success,True
+9,1,plan_table,True,True,success,True
+9,2,plan_table,True,True,success,True
+9,3,plan_table,False,True,step 1 failed,True
+9,4,plan_table,True,True,success,True

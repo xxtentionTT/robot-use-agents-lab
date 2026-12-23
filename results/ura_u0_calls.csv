@@ -1,0 +1,45 @@
+t_call,t_res,tool,path,pixels,valid,reproj,target_xyz,gripper,profile,max_steps,steps,reached,stop,pos_err,remaining
+12.4,12.5,capture_scene,,,,,,,,,,,,,
+12.5,12.5,list_skills,,,,,,,,,,,,,
+16.0,16.0,read_skill,general/SKILL.md,,,,,,,,,,,,
+16.0,16.0,read_skill,general/index.md,,,,,,,,,,,,
+62.9,62.9,locate,,"118,62 | 25,220",False,13.43 / 38.78,,,,,,,,,
+109.6,109.7,locate,,"134,68 | 121,234",True,0.05 / 0.10,,,,,,,,,
+161.3,161.3,read_skill,general/gripper/grasp-geometry/SKILL.md,,,,,,,,,,,,
+161.4,161.4,read_skill,general/gripper/placement-and-engagement/SKILL.md,,,,,,,,,,,,
+161.4,161.4,read_skill,general/gripper/pose-targeting/SKILL.md,,,,,,,,,,,,
+193.5,193.5,locate,,"159,188 | 44,23",True,0.08 / 0.15,,,,,,,,,
+236.7,237.8,move,,,,,-0.118 -0.258 0.200,1.0,standard,12.0,12.0,False,max_steps,0.14454,268.0
+240.3,,wait_for_tool,,,,,,,,,,,,,
+244.4,245.5,move,,,,,-0.118 -0.258 0.200,,standard,12.0,12.0,True,pose_reached,0.02446,256.0
+247.0,,wait_for_tool,,,,,,,,,,,,,
+251.7,252.2,move,,,,,-0.118 -0.258 0.200,,precision,6.0,5.0,True,pose_reached,0.00438,251.0
+254.5,,wait_for_tool,,,,,,,,,,,,,
+259.5,260.8,move,,,,,-0.118 -0.258 0.075,,precision,16.0,16.0,False,max_steps,0.09585,235.0
+262.0,,wait_for_tool,,,,,,,,,,,,,
+308.6,310.5,move,,,,,-0.118 -0.258 0.075,,precision,24.0,24.0,False,max_steps,0.03621,211.0
+311.3,,wait_for_tool,,,,,,,,,,,,,
+314.7,315.4,move,,,,,-0.118 -0.258 0.075,,precision,20.0,8.0,False,stalled,0.02638,203.0
+317.2,,wait_for_tool,,,,,,,,,,,,,
+325.0,326.1,grasp,,,,,,,,,,,,,
+327.9,,wait_for_tool,,,,,,,,,,,,,
+332.7,334.1,move,,,,,-0.108 -0.250 0.145,,precision,20.0,16.0,True,pose_reached,0.0037,175.0
+335.3,,wait_for_tool,,,,,,,,,,,,,
+344.3,345.1,move,,,,,-0.108 -0.250 0.250,,standard,16.0,9.0,True,pose_reached,0.02474,166.0
+346.9,,wait_for_tool,,,,,,,,,,,,,
+351.1,353.1,move,,,,,-0.016 0.268 0.250,,standard,24.0,24.0,False,max_steps,0.2894,142.0
+354.0,,wait_for_tool,,,,,,,,,,,,,
+357.9,360.0,move,,,,,-0.016 0.268 0.250,,standard,24.0,24.0,False,max_steps,0.05463,118.0
+360.9,,wait_for_tool,,,,,,,,,,,,,
+364.4,364.7,move,,,,,-0.016 0.268 0.250,,standard,8.0,3.0,True,pose_reached,0.02638,115.0
+367.1,,wait_for_tool,,,,,,,,,,,,,
+378.8,379.6,move,,,,,-0.016 0.268 0.180,,precision,24.0,9.0,False,stalled,0.06204,106.0
+381.5,,wait_for_tool,,,,,,,,,,,,,
+398.7,398.8,capture_scene,,,,,,,,,,,,,
+409.6,410.9,move,,,,,-0.014 0.290 0.250,,precision,16.0,14.0,True,pose_reached,0.0047,92.0
+413.0,,wait_for_tool,,,,,,,,,,,,,
+417.1,419.2,move,,,,,-0.014 0.290 0.180,,precision,24.0,24.0,False,max_steps,0.01099,68.0
+420.0,,wait_for_tool,,,,,,,,,,,,,
+428.8,429.5,release,,,,,,,,,,,,,
+431.6,,wait_for_tool,,,,,,,,,,,,,
+439.7,439.9,finish,,,,,,,,,,,,,

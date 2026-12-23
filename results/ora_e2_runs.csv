@@ -1,0 +1,17 @@
+task,tier,success,termination,authority,decisions,calls,wall_s,robot_s,grip_closes,check_calls,finish_outcome,env_terminated_mid_action,tok_in,tok_cached,tok_out,cell
+libero_10_swap-t00,zero_shot,True,trusted_runtime_boundary,environment,19,34,281.265664,31.9,2,1,success,False,4137847,3795712,51413,两件物体 swap 0
+libero_10_swap-t00,zero_shot_no_check,True,trusted_runtime_boundary,environment,24,39,282.117524,37.0,2,0,success,False,4945325,4593664,54445,两件物体 swap 0
+libero_10_task-t00,zero_shot,True,trusted_runtime_boundary,environment,19,36,185.703562,20.65,2,1,success,False,3823258,3535360,22987,两件物体 task 0
+libero_10_task-t00,zero_shot_no_check,True,trusted_runtime_boundary,environment,14,27,140.113021,17.25,2,0,abort,True,2154189,1954176,21476,两件物体 task 0
+libero_goal_swap-t07,zero_shot,True,trusted_runtime_boundary,environment,5,15,145.177202,5.95,1,1,success,True,961434,915456,28915,开炉子 swap 7
+libero_goal_swap-t07,zero_shot_no_check,True,trusted_runtime_boundary,environment,12,29,217.482842,9.2,3,0,success,False,2565722,2358016,34546,开炉子 swap 7
+libero_goal_task-t07,zero_shot,True,trusted_runtime_boundary,environment,5,15,80.367536,5.4,1,1,success,False,828673,784128,10508,关炉子 task 7
+libero_goal_task-t07,zero_shot_no_check,True,trusted_runtime_boundary,environment,4,16,138.121828,3.65,1,0,success,True,956146,922496,29315,关炉子 task 7
+libero_object_swap-t07,zero_shot,True,trusted_runtime_boundary,environment,7,18,128.783765,6.65,1,1,success,True,1205579,1070592,12976,牛奶 swap 7
+libero_object_swap-t07,zero_shot_no_check,True,trusted_runtime_boundary,environment,8,16,107.920861,7.1,1,0,abort,True,1060029,953216,14675,牛奶 swap 7
+libero_object_task-t04,zero_shot,True,trusted_runtime_boundary,environment,8,19,203.712681,9.5,1,1,success,True,1679732,1527936,42384,牛奶 task 4（换名）
+libero_object_task-t04,zero_shot_no_check,True,trusted_runtime_boundary,environment,8,27,235.472196,7.4,1,0,abort,True,2658853,2510336,48984,牛奶 task 4（换名）
+libero_spatial_swap-t00,zero_shot,True,trusted_runtime_boundary,environment,8,16,117.013182,8.45,1,1,success,True,1126118,1014528,19076,碗 swap 0（在两者之间）
+libero_spatial_swap-t00,zero_shot_no_check,True,trusted_runtime_boundary,environment,11,27,219.838154,7.7,1,0,abort,False,2428615,2233728,39043,碗 swap 0（在两者之间）
+libero_spatial_task-t00,zero_shot,True,trusted_runtime_boundary,environment,42,101,964.432488,65.45,3,2,success,False,19269037,18466304,208283,碗 task 0（不在两者之间）
+libero_spatial_task-t00,zero_shot_no_check,False,trusted_runtime_boundary,environment,26,49,432.967993,500.0,1,0,give_up,False,6626913,6251776,44506,碗 task 0（不在两者之间）

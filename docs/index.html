@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>让大模型直接操作机器人</title>
+<meta name="description" content="复现四个 Robot-Use Agent 系统，用同一组 LIBERO-PRO 任务对比，附逐步回放、结果表和脚本。">
+<style>
+/* 取色自仿真场景：牛奶盒的红、罐头的青绿、番茄酱标签的黄、地板的灰褐 */
+:root{color-scheme:light;--red:#b9281b;--teal:#1f6f69;--gold:#f0c36d;--floor:#efebe6;--ink:#1d1a18;--dim:#625b55}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.75 Inter,"PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.w{max-width:1160px;margin:auto;padding:0 20px}section{padding:64px 0}section.f{background:var(--floor)}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.18;margin:0 0 18px;font-weight:800;text-wrap:balance}h1 span{display:inline-block}h2{font-size:clamp(25px,3vw,34px);line-height:1.3;margin:0 0 12px;font-weight:800;text-wrap:balance}h3{font-size:18px;margin:0 0 4px}
+p{max-width:44em;margin:0 0 14px}a{color:var(--red)}img,video{max-width:100%;display:block}small,.dim{color:var(--dim);font-size:14px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid #d9d2ca;vertical-align:top}th{font-weight:700}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+
+<style>
+header{background:var(--red);color:#fff;padding:52px 0 56px}header .w{display:grid;grid-template-columns:1fr 1.08fr;gap:44px;align-items:center}
+header p{font-size:18px}header a{color:#fff}header video{width:100%;background:#fff}header small{color:#ffe3de;display:block;margin-top:10px}
+nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:24px}nav a{padding:8px 0;font-weight:600}
+@media(max-width:860px){header{padding:32px 0}header .w{grid-template-columns:1fr;gap:24px}}
+</style>
+<header><div class="w"><div>
+<h1><span>让大模型直接</span><span>操作机器人：</span><span>四个系统，</span><span>同一组任务</span></h1>
+<p>我在一张 RTX 4090 上复现了四个 Robot-Use Agent 系统，让它们做相同的 8 个 LIBERO-PRO 任务，并记录每一步的代码、画面和耗时。</p>
+<p>用同样的步数上限来判，专门训练过的 Fast-RUA 和用手写工具的 ORA 都做成 6 个，uni-robot-agent 5 个，OpenRUA 2 个。</p>
+<nav><a href="#result">对比结果</a><a href="#design">设计差别</a><a href="#ladder">训练带来什么</a><a href="#road">前面的几步</a><a href="#replay">逐步回放</a><a href="#limits">限制</a></nav>
+</div><div><video src="media/four_agents_milk.mp4" poster="media/four_agents_milk.jpg" autoplay muted loop playsinline controls aria-label="四个系统把牛奶放进篮子的对比视频"></video>
+<small>同一个任务：把牛奶放进篮子。模型思考的时间已剪掉，2 倍速播放，画面里的秒数是机器人动作时间。</small></div></div></header>
+
+<style>
+.sw{display:inline-flex;border:2px solid var(--ink);margin:10px 0 20px;flex-wrap:wrap}.sw button{font:inherit;font-weight:600;border:0;background:#fff;color:var(--ink);padding:9px 18px;min-height:44px;cursor:pointer}.sw button[aria-pressed=true]{background:var(--ink);color:#fff}
+#m{table-layout:fixed;min-width:640px}#m td,#m th{padding:7px 8px;border:0}#m th:first-child{width:25%}#m td{border:3px solid #fff;text-align:center;line-height:1.35}
+.y{background:var(--teal);color:#fff}.o{background:var(--gold)}.n{background:#e6e1db}#m small{color:inherit}#m tfoot td{font-size:26px;font-weight:800}
+#m thead th{text-align:center;line-height:1.35}#m thead th:first-child,#m tbody th{text-align:left;font-weight:600}
+@media(max-width:700px){#m{min-width:0;font-size:13px}#m td,#m th{padding:6px 3px}#m th:first-child{width:28%}#m thead small{display:none}#m thead th{overflow-wrap:anywhere}#m tfoot td{font-size:20px}#m tfoot tr+tr td{font-size:13px!important}#m small{font-size:12px}}
+</style>
+<section id="result"><div class="w"><h2>步数上限一换，排名就变了</h2>
+<p>每个系统自带的预算差别很大：ORA 给 10,000 步，OpenRUA 给 25 分钟，另外两个按 LIBERO-PRO 官方上限（220 到 520 步）。所以这里给出两种判法，点按钮切换。</p>
+<div class="sw" role="group" aria-label="判法"><button id="b1" aria-pressed="true">按官方步数上限</button><button id="b2" aria-pressed="false">按各系统自带预算</button></div>
+<div class="scroll"><table id="m"></table></div>
+<p class="dim" style="margin-top:16px">每格 1 个回合，初始状态 0。“超限”指做成了，但用的步数超过官方上限。格子里是判定成功时的步数，失败的格子是总共用掉的步数。回合用时包含各自模型的延迟，比较的是整套系统，不是单独的框架或模型。OpenRUA 并不知道有官方步数上限，重判对它偏严。<a href="https://github.com/xxtentionTT/robot-use-agents-lab/blob/main/results/rua_eight_cells_unified.csv">下载数据</a></p>
+</div></section>
+
+<section class="f" id="design"><div class="w"><h2>差别在于大模型和机器人之间隔着什么</h2>
+<p>四个比较角度来自 JustRUA 论文：控制框架、动作接口、经验复用、场景几何。</p>
+<div class="scroll"><table style="min-width:900px"><thead><tr><th style="width:13%">系统</th><th>控制框架</th><th>动作接口</th><th>经验复用</th><th>场景几何从哪来</th></tr></thead><tbody>
+<tr><th>CaP-X</th><td>每轮写一段 Python；我们用的版本每轮只带初始提示和本轮反馈，不带更早的历史</td><td>8 个人写的高层函数</td><td>另有自动技能库，这次没用</td><td>直接读仿真器真值（我们跑的 S1 档）</td></tr>
+<tr><th>ORA</th><td>逐个调用工具，保留历史；监督者审核每个动作</td><td>手写工具，cuRobo 一次规划走完整段</td><td>无</td><td>SAM3 分割、深度图、抓取候选网络</td></tr>
+<tr><th>OpenRUA</th><td>现成的编程 agent（Codex）加一个终端</td><td>ROS 2 原生接口，加 6 个与任务无关的小工具</td><td>无，每回合重新摸索</td><td>自己拍照、挑像素、用深度换算</td></tr>
+<tr><th>uni-robot-agent</th><td>Codex 循环，每次调用带完整历史和图片</td><td>move / grasp，每次限定步数</td><td>随框架附带的技能说明</td><td>在两个视角里点同一处，三角测量</td></tr>
+<tr><th>Fast-RUA</th><td>只有一个 python 工具，每轮约 100 token，不输出思考</td><td>goto / arc / gripper 等精简接口</td><td>写进权重：示范数据微调，再做强化学习</td><td>SAM3 加深度，measure 直接返回 3D 尺寸和位置</td></tr>
+</tbody></table></div></div></section>
+
+<style>.two{display:grid;grid-template-columns:1.25fr 1fr;gap:44px;align-items:start}@media(max-width:860px){.two{grid-template-columns:1fr}}.big{display:flex;flex-wrap:wrap;gap:10px 34px;margin:20px 0}.big div{font-size:15px}.big b{display:block;font-size:40px;line-height:1.1}</style>
+<section id="ladder"><div class="w"><h2>训练让模型先学会用工具，再少犯错</h2><div class="two"><img src="figures/fastrua_f3b_ladder.png" alt="原版、SFT 版、RL 版在 LIBERO 上的成功率、分套件结果、慢动作占比和每轮输出长度" loading="lazy"><div>
+<p>同样的 40 个 LIBERO 任务、同样的初始摆放，Fast-RUA 的三个训练阶段：</p>
+<div class="big"><div><b>0/40</b>原版 Qwen3.8-27B</div><div><b>28/40</b>加示范微调（SFT）</div><div><b>36/40</b>再加强化学习（RL）</div></div>
+<p><strong>原版不是抓不起来。</strong>40 回合里有 18 回合夹住过物体，但 48% 的步数花在它自己放慢的动作上，每回合平均还有 1.3 次代码报错。</p>
+<p><strong>RL 没有让动作更快，而是更少失败。</strong>两个种子共 80 回合，只有 RL 成功的有 11 个，只有 SFT 成功的有 0 个（McNemar p = 0.001）。</p>
+<p>一个例子是番茄酱：SAM3 给两个版本指的都是错的瓶子。<a href="replays/fastrua_sft_ketchup/index.html">SFT 版照做，拿错了</a>；<a href="replays/fastrua_rl_ketchup/index.html">RL 版看图后改选了另一瓶</a>。</p>
+<p class="dim">RL 训练时用过这些初始摆放，90% 不代表对新场景的成绩。在 LIBERO-PRO 的 8 个扰动任务上，RL 版 4 个种子共 28/32。</p></div></div></div></section>
+
+<style>.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}.st img,.st video{width:100%;height:230px;object-fit:contain;background:#fff;margin-bottom:14px}@media(max-width:860px){.st{grid-template-columns:1fr}}</style>
+<section class="f" id="road"><div class="w"><h2>走到这里之前的三步</h2><p>每一步解决上一步留下的问题：先让大模型做计划，再让它知道东西在哪，然后把执行交给学出来的策略。</p>
+<div class="st"><div><video src="media/stage1_failure_recovery.mp4" poster="media/stage1_failure_recovery.jpg" controls muted loop playsinline preload="metadata"></video><h3>大模型当任务规划器</h3><p>SayCan、Inner Monologue、Code as Policies 等 8 种方法，20 个桌面任务。放下物体会失败时，只有每步都反馈结果的 Inner Monologue 做到 15/15；算位置时，DeepSeek 写代码做到 15/15。</p></div>
+<div><a href="figures/stage2_voxposer_modes.png" title="看大图"><img src="figures/stage2_voxposer_modes.png" alt="VoxPoser 三种调用方式的成功率" loading="lazy"></a><h3>把语言接到三维空间</h3><p>移植 MOKA，跑通 VoxPoser。同一个 Qwen3.5-9B、同样的提示词，只把补全接口换成聊天接口，VoxPoser 就从 12/27 变成 0/27。</p></div>
+<div><a href="figures/stage3_summary.png" title="看大图"><img src="figures/stage3_summary.png" alt="分层 VLA 各种接法的成功率" loading="lazy"></a><h3>大模型指挥 VLA</h3><p>一句话说两件事是 0/50；拆成两步、中间回原位、确认松手后是 40/50。但 VLA 只听得懂训练时那个位置上的物体：换名后，三个 VLA 合计 4/600。</p></div></div>
+<h3 style="margin-top:44px">VLA 做不到的换名任务，agent 做得到</h3><p>场景不变，把指令换成“拿牛奶”。SmolVLA 仍去拿训练时的那一瓶，两个 agent 都拿对了。</p>
+<video src="media/renamed_milk_vla_vs_agents.mp4" poster="media/renamed_milk_vla_vs_agents.jpg" controls muted loop playsinline preload="metadata" style="width:100%"></video></div></section>
+
+<style>#g h3{margin:34px 0 6px}#g ul{list-style:none;margin:0;padding:0;border-top:1px solid #d9d2ca}#g li a{display:grid;grid-template-columns:4.5em 15em 1fr;gap:16px;padding:12px 0;border-bottom:1px solid #d9d2ca;color:inherit;text-decoration:none}#g li a:hover{background:var(--floor)}#g b{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}#g .k{font-weight:700;color:var(--teal)}#g .x{color:var(--red)}@media(max-width:700px){#g li a{grid-template-columns:3.4em 1fr}#g li span:last-child{grid-column:2}}</style>
+<section id="replay"><div class="w"><h2>逐步回放</h2><p>每个回放都有两路相机视频、模型每一轮写的代码或工具调用、机器人的返回，以及模型看到的图。可以跳过思考时间，也可以变速。</p><div id="g"></div>
+<h3 style="margin-top:44px">机制图解</h3><p><a href="explainers/openrua.html">OpenRUA 的核心思想</a>，<a href="explainers/uni-robot-agent.html">uni-robot-agent 的核心创新</a></p></div></section>
+
+<section class="f"><div class="w"><h2>跨系统反复出现的现象</h2><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:26px 44px">
+<div><h3>同一个模型，换框架差很多</h3><p>同是 DeepSeek，ORA 中位 165 秒，uni-robot-agent 275 秒，后者在 8 格里有 7 格用掉更多 token。</p></div>
+<div><h3>剩下的失败常常是认错东西</h3><p>Fast-RUA 在两件物体任务上失败，是因为 SAM3 按名字认不出罐头或奶油奶酪；ORA 把“不在两者之间”的碗理解错了。</p></div>
+<div><h3>看不见的结果很难自己确认</h3><p>关炉子没有明显的画面变化。OpenRUA 其实已经成功，却没有察觉，又试了 19 分钟。</p></div>
+<div><h3>基础设施问题会伪装成模型失败</h3><p>额度用完、指令给错、服务中断都曾被记成“失败”。每次统计前都要先读记录，再看数字。</p></div></div></div></section>
+
+<section id="limits"><div class="w"><h2>怎么看这些数字</h2>
+<p>四系统对比每格只有 1 个回合，6/8 和 5/8 之间没有统计意义；能说的是耗时和步数的量级差别。</p>
+<p>各系统的模型、工具、相机输入和提示词都不同，所以这不是受控实验。OpenRUA 用的是 Codex + GPT-5.6 Sol，论文主结果用的是 Claude Code + Opus 5。uni-robot-agent 只用了 Direct 工具，关了 SAM3；它的 4 个换指令任务由我手动传入了正确指令，因为框架默认给的是原指令。</p>
+<p>8 格里有 2 格（碗 task 0、两件 task 0）的初始状态，Fast-RUA 与 ORA 的数据有几厘米差异。所有实验都在仿真里完成。</p>
+<p>代码、数据和每个系统的安装与踩坑记录都在 <a href="https://github.com/xxtentionTT/robot-use-agents-lab">GitHub 仓库</a>。</p></div></section>
+
+<script>{
+const S=["Fast-RUA","ORA","uni-robot-agent","OpenRUA"],M=["Qwen3.8-27B（SFT+RL）","DeepSeek Flash","DeepSeek Flash","Codex GPT-5.6 Sol"],T=["20 秒","165 秒","275 秒","643 秒"];
+const D=[{"c": "牛奶放进篮子（换摆放）", "l": 280, "v": [[1, 1, 155], [1, 1, 133], [1, 1, 187], [1, 0, 512]]}, {"c": "牛奶放进篮子（换指令）", "l": 280, "v": [[1, 1, 137], [1, 1, 190], [1, 1, 153], [1, 0, 1737]]}, {"c": "两者之间的碗（换摆放）", "l": 220, "v": [[1, 1, 131], [1, 1, 169], [1, 1, 150], [1, 0, 514]]}, {"c": "不在两者之间的碗（换指令）", "l": 220, "v": [[1, 1, 157], [1, 0, 1309], [0, 0, 20], [1, 0, 630]]}, {"c": "打开炉子（换摆放）", "l": 300, "v": [[1, 1, 79], [1, 1, 119], [1, 1, 148], [1, 1, 263]]}, {"c": "关上炉子（换指令）", "l": 300, "v": [[1, 1, 62], [1, 1, 108], [0, 0, 119], [1, 1, 276]]}, {"c": "两件放进篮子（换摆放）", "l": 520, "v": [[0, 0, 520], [1, 0, 638], [0, 0, 520], [0, 0, 3570]]}, {"c": "两件放进篮子（换指令）", "l": 520, "v": [[0, 0, 520], [1, 1, 413], [1, 1, 335], [0, 0, 2750]]}];
+const draw=off=>{const n=S.map(()=>0);const body=D.map(r=>`<tr><th>${r.c}<br><small>上限 ${r.l} 步</small></th>`+r.v.map(([own,ok,st],j)=>{const g=off?ok:own;if(g)n[j]++;const k=g?'y':own?'o':'n';return `<td class="${k}">${g?'成功':own?'超限':'失败'}<br><small>${st} 步</small></td>`}).join('')+'</tr>').join('');
+document.getElementById('m').innerHTML='<thead><tr><th>任务</th>'+S.map((s,j)=>`<th>${s.replace('OpenRUA','Open<wbr>RUA')}<br><small>${M[j]}</small></th>`).join('')+'</tr></thead><tbody>'+body+'</tbody><tfoot><tr><th>成功</th>'+n.map(x=>`<td>${x}/8</td>`).join('')+'</tr><tr><th>回合用时中位数</th>'+T.map(x=>`<td style="font-size:18px">${x}</td>`).join('')+'</tr></tfoot>';
+b1.setAttribute('aria-pressed',off);b2.setAttribute('aria-pressed',!off)};
+const b1=document.getElementById('b1'),b2=document.getElementById('b2');b1.onclick=()=>draw(true);b2.onclick=()=>draw(false);draw(true);
+const G=[["Fast-RUA：同一任务的不同训练阶段",[[0,"fastrua_base_milk","原版：拿牛奶","已经送到篮子上方，放下时步数用完"],[0,"fastrua_sft_ketchup","SFT 版：拿番茄酱","相信了错误的识别结果，拿错瓶子"],[1,"fastrua_rl_ketchup","RL 版：拿番茄酱","看图后推翻了同样的错误"],[0,"fastrua_sft_wine_rack","SFT 版：酒瓶放上酒架","在架子上方多次被挡，酒瓶掉落"]]],
+["Fast-RUA RL 版：原版 LIBERO",[[1,"fastrua_rl_milk","拿牛奶","最简单的完整流程，建议先看这个"],[1,"fastrua_rl_two_items","两件物体放进篮子","长任务"],[0,"fastrua_rl_wrong_bowl","抽屉里的碗","选成了柜顶上的另一只碗"],[0,"fastrua_rl_drawer_bowl","拉开抽屉再放碗","拉开的抽屉挡住了去拿碗的路"],[0,"fastrua_rl_bottom_drawer","碗放进底层抽屉","碗放进去了，抽屉没关上"],[0,"fastrua_rl_microwave","杯子放进微波炉","识别不出微波炉，放到了顶上"]]],
+["Fast-RUA RL 版：LIBERO-PRO",[[1,"fastrua_rl_pro_bowl","不在两者之间的碗","和下面 ORA 的两个回放是同一任务"],[0,"fastrua_rl_pro_two_items","两件物体，换了摆放","识别不出罐头，步数用完"],[0,"fastrua_rl_pro_stove","打开炉子，换了摆放","旋钮上方多次被挡"]]],
+["ORA",[[1,"ora_milk","拿牛奶","18 次模型调用"],[1,"ora_bowl_with_check","不在两者之间的碗，可查询判定","先拿错，查询后改正；1309 步，超出官方上限"],[0,"ora_bowl_no_check","不在两者之间的碗，不可查询","拿错后以为成功"]]],
+["OpenRUA",[[1,"openrua_milk","拿牛奶","36 轮，自己拍照、换算坐标、核对结果"]]]];
+document.getElementById('g').innerHTML=G.map(([h,l])=>`<h3>${h}</h3><ul>`+l.map(([ok,p,t,d])=>`<li><a href="replays/${p}/index.html"><span class="k ${ok?'':'x'}">${ok?'成功':'失败'}</span><b>${t}</b><span>${d}</span></a></li>`).join('')+'</ul>').join('');
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelector('header video').pause();
+}</script></body></html>

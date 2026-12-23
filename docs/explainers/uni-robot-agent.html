@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uni-robot-agent 核心创新</title>
+<meta name="claude:search" content="An animated, interactive Chinese explainer of the uni-robot-agent paper on robot-use agents. A drawn robot arm picks up milk while tool calls stream past, serial and overlapped execution race side by side, the reader clicks two camera views to triangulate a point, toggles depth and calibration, grows a tools-by-environments wiring diagram, and reads benchmark results on animated score axes. It looks like a journal article with live figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500&family=Inter:wght@400;600&family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf5);--mute:light-dark(#5b5f6e,#a4a7ba);--line:light-dark(#dcdfe7,#272b40);--panel:light-dark(#f2f3f7,#151829);--acc:light-dark(#1d2bd8,#8d95ff);--acc2:light-dark(#e4e7fd,#1f2453);--hot:light-dark(#c1121f,#ff7b7b);--arm:light-dark(#7d8296,#9ea3b8);--wood:light-dark(#e3d3b8,#3d3428);--mk:light-dark(#fbfbfb,#e8e8ee);--bk:light-dark(#a8733c,#c48b4c);--grey:light-dark(#b8bbc8,#4a4f66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,"Noto Sans SC",serif;font-weight:500;line-height:1.1;margin:0 0 .45em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:19px}
+p{max-width:66ch;margin:0 0 1em}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+.small{font-size:13px;color:var(--mute)}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:Inter,"Noto Sans SC",sans-serif}
+.tbl{fill:var(--wood)}.mk{fill:var(--mk);stroke:var(--arm);stroke-width:1}.cap{fill:#3a7bd5}.mkt{font-size:10px;fill:#3a4a6a}
+.bk{fill:none;stroke:var(--bk);stroke-width:5;stroke-linejoin:round}.bkb{fill:var(--bk);opacity:.25}
+.lnk{stroke:var(--arm);stroke-width:16;stroke-linecap:round}.jt{fill:var(--bg);stroke:var(--arm);stroke-width:4}
+.fg{fill:var(--arm)}.ped{fill:var(--arm);opacity:.7}
+.big{font-family:Spectral,serif;font-size:clamp(36px,5vw,56px);line-height:1;color:var(--acc)}
+.cap2{font-size:13px;color:var(--mute);margin-top:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#hero .two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+@media(max-width:860px){#hero .two{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border-radius:14px;padding:10px}
+.bub{transition:opacity .25s}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px;min-height:300px}
+.log li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:center;padding:7px 10px;border-radius:8px;background:var(--panel);opacity:.35;transition:opacity .3s,background .3s}
+.log li.on{opacity:1;background:var(--acc2)}.log li.done{opacity:.9}
+.log li i{width:10px;height:10px;border-radius:50%;background:var(--grey);justify-self:center}
+.log li.on i{background:var(--acc);animation:pulse 1s infinite}.log li.done i{background:var(--acc)}
+.log code{overflow-wrap:anywhere}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.5}}
+.lay{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:12px 0 4px}
+.lay span{font-size:12px;text-align:center;padding:6px 2px;border-radius:6px;background:var(--panel);color:var(--mute);transition:background .3s,color .3s}
+.lay span.brain{background:var(--acc);color:#fff}.lay span.body{background:#7a7f93;color:#fff}
+</style>
+<header class="band" id="hero"><div class="wrap">
+<h1>uni-robot-agent：给大模型一副统一的“手”</h1>
+<p>清华 + UC Berkeley，arXiv 2611.01560。开源的 Qwen3.8-Flash-Next 只看 RGB 图像，在 RoboDojo 上拿到 31.39 分，超过已发表的 GPT-6 Astra 结果（28.97）。下面是它跑一个回合时的样子：左边是机械臂，右边是模型发出的工具调用；底下那排是六层架构，蓝色是“大脑”在想，灰色是“身体”在动。</p>
+<div class="two">
+<div class="stage"><svg id="heroSvg" viewBox="0 -20 600 360" role="img" aria-label="机械臂把牛奶放进篮子的动画"></svg>
+<div class="lay" id="lay"><span>模型</span><span>Agent</span><span>编排</span><span>工具</span><span>服务</span><span>仿真</span></div>
+<div class="row"><button type="button" id="heroBtn">暂停</button></div></div>
+<div><h3>工具调用流</h3><ul class="log" id="log"></ul>
+<p class="cap2">示意动画：动作和时长是画出来的，调用名称来自框架的真实工具。注意看“搬运”那一步：模型已经在算下一个位姿了，这是创新二。</p></div>
+</div>
+</div></header>
+
+<style>
+#nm svg{max-height:420px}
+.ln{fill:none;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s forwards}
+.ln.bad{stroke:var(--hot);opacity:.55}.ln.good{stroke:var(--acc)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.nd{fill:var(--bg);stroke:var(--ink);stroke-width:1}
+.ndt{font-size:12px;fill:var(--ink)}
+.hub{fill:var(--acc)}.ad{fill:var(--acc2);stroke:var(--acc)}
+.cnt{display:flex;gap:28px;flex-wrap:wrap;align-items:end}
+.cnt div{display:grid}
+.cnt .bad{color:var(--hot)}
+</style>
+<section class="band alt" id="nm"><div class="wrap">
+<h2>创新一：工具写一次，每个环境只配一个适配器</h2>
+<div class="two">
+<div><svg id="nmSvg" viewBox="0 0 640 360" role="img" aria-label="工具和环境之间的连线图"></svg></div>
+<div>
+<p>以前每个系统都给自己的仿真器手写工具：6 个工具 × 5 个环境，就要写 30 份。uni-robot-agent 让所有环境共用同一套工具（比如同一个 <code>move</code>），每个环境只写一个适配器，把“末端去这个位姿”翻译成本地命令。</p>
+<div class="row"><button type="button" id="mA" aria-pressed="false">各写各的</button><button type="button" id="mB" aria-pressed="true">共享工具 + 适配器</button></div>
+<div class="row"><button type="button" id="addE">+ 接一个新环境</button><button type="button" id="addT">+ 加一个新工具</button><button type="button" id="rst">重置</button></div>
+<div class="cnt"><div><span class="small">各写各的</span><span class="big bad" id="cA"></span></div><div><span class="small">共享 + 适配器</span><span class="big" id="cB"></span></div></div>
+<p class="cap2">点“接一个新环境”：左边模式要把每个工具重写一遍，右边模式只多一个适配器。论文图 3 正是用这套接口同时驱动 Franka、ALOHA、YuMi 三种机器人。</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.race{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){.race{grid-template-columns:minmax(0,1fr)}}
+.race .stage h3{margin:4px 6px 0;display:flex;justify-content:space-between;gap:8px}
+.clk{font-variant-numeric:tabular-nums;color:var(--acc)}
+.gt{position:relative;height:40px;background:var(--bg);border-radius:6px;margin:6px;overflow:hidden}
+.gt div{position:absolute;height:16px;border-radius:3px}
+.gt .t{top:3px;background:var(--acc)}.gt .m{top:21px;background:#7a7f93}
+.gt .ph{top:0;bottom:0;width:2px;height:auto;background:var(--hot);border-radius:0}
+.pb{display:grid;gap:10px;margin-top:16px}
+.pr{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.pr .w{display:grid;gap:3px}
+.pr i{display:block;height:14px;border-radius:3px;background:var(--grey);width:0;transition:width 1.2s}
+.pr i.a{background:var(--acc)}
+.pr em{font-style:normal;font-size:12px;color:var(--mute)}
+</style>
+<section class="band" id="overlap"><div class="wrap">
+<h2>创新二：机械臂在动，模型接着想</h2>
+<p>同一个任务、同样的思考时间、同样的动作。左边：每次都等动作做完才开始想下一步。右边：<code>move</code> 在后台执行，立刻返回任务编号，模型边看边算下一个位姿。同一只手臂的动作仍按顺序排队。</p>
+<div class="row"><button type="button" id="raceBtn">重新比赛</button></div>
+<div class="race">
+<div class="stage"><h3><span>串行</span><span class="clk" id="clkS">0.0 s</span></h3><svg id="rS" viewBox="0 -20 600 360" role="img" aria-label="串行执行的机械臂"></svg><div class="gt" id="gS"></div></div>
+<div class="stage"><h3><span>流水线（uni-robot-agent）</span><span class="clk" id="clkP">0.0 s</span></h3><svg id="rP" viewBox="0 -20 600 360" role="img" aria-label="流水线执行的机械臂"></svg><div class="gt" id="gP"></div></div>
+</div>
+<p class="cap2">蓝条 = 模型请求，灰条 = 机械臂动作，红线 = 当前时刻。示意时长，不是论文数据。</p>
+<h3 style="margin-top:28px">论文实测：同一任务单回合用时（分钟，GPT-6 Astra）</h3>
+<div class="pb" id="pipeBars"></div>
+<p class="cap2">缩短 4.8%–73.7%。流水线下动作有 84.5%–93.8% 的时间和模型请求重叠，串行为 0%。等待越多的任务（传送带）收益越大；几乎全在“想”的任务（解方程）几乎没收益。每种配置只有 1 回合，论文自己也说不把差距全归功于调度。</p>
+</div></section>
+
+<style>
+#tri .views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tri .views>div{background:var(--panel);border-radius:10px;padding:6px;position:relative}
+#tri .views .lbl{font-size:13px;color:var(--mute);margin:2px 4px}
+#tri svg.v{cursor:crosshair;border-radius:6px;background:light-dark(#dfe6ef,#1b2033)}
+.ep{stroke:var(--acc);stroke-dasharray:5 4;stroke-width:1.5}
+.pk{fill:none;stroke-width:2.5}
+.pk.a{stroke:var(--acc)}.pk.b{stroke:var(--hot)}
+.verdict{font-size:22px;font-family:Spectral,serif;margin:8px 0}
+.ok{color:var(--acc)}.no{color:var(--hot)}
+.dim{opacity:.35;pointer-events:none}
+.scorebars{display:grid;gap:8px;margin:12px 0}
+.sb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.sb i{display:block;height:24px;border-radius:4px;background:var(--acc);transition:width .8s;position:relative}
+.sb i.q{background:#7a7f93}
+.sb i span{position:absolute;left:calc(100% + 6px);top:2px;font-style:normal;white-space:nowrap}
+</style>
+<section class="band alt" id="tri"><div class="wrap">
+<h2>创新三：只给 RGB 和相机参数，3D 靠两个视角自己算</h2>
+<p>uni-robot-agent 主设置里没有深度图、没有 CAD 模型、没有裁判反馈。模型要在两个相机画面里各点一下“同一个点”，再由 <code>triangulate</code> 工具算出 3D 坐标。两次点得不一致，重投影误差太大，工具就拒绝。这正是论文说的头号瓶颈“空间接地”。<b>在下面两张图上点一点试试</b>：先在左图点牛奶盖，再看右图的蓝色虚线，那是匹配点必须落在的“极线”。</p>
+<div class="row" id="modeBtns"><button type="button" data-m="cal" aria-pressed="true">RGB + 相机参数（主设置）</button><button type="button" data-m="depth" aria-pressed="false">再给深度图</button><button type="button" data-m="rgb" aria-pressed="false">只有 RGB</button></div>
+<div class="two">
+<div>
+<div class="views">
+<div><div class="lbl">相机 A：点一下</div><svg class="v" id="vA" viewBox="0 0 320 220" role="img" aria-label="相机 A 画面，可点击"></svg></div>
+<div id="vBw"><div class="lbl">相机 B：点一下</div><svg class="v" id="vB" viewBox="0 0 320 220" role="img" aria-label="相机 B 画面，可点击"></svg></div>
+</div>
+<div class="row"><button type="button" id="goodPick">模型点得一致</button><button type="button" id="badPick">模型点歪了（论文里的典型错误）</button></div>
+</div>
+<div>
+<svg id="map" viewBox="0 0 320 240" role="img" aria-label="俯视图：两条射线和三角测量结果"></svg>
+<div class="verdict" id="verdict"></div>
+<div class="small" id="triInfo"></div>
+<h3 style="margin-top:16px">这一档的 RoboDojo 得分</h3>
+<div class="scorebars" id="modeScores"></div>
+<p class="cap2" id="modeNote"></p>
+</div>
+</div>
+</div></section>
+
+<style>
+.mech3{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.mech3{grid-template-columns:minmax(0,1fr)}}
+.res{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:var(--panel);border-radius:10px;padding:14px;white-space:pre-wrap;min-height:9em;border:2px solid transparent;transition:border-color .3s}
+.res.warn{border-color:var(--hot)}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+@media(max-width:860px){.minis{grid-template-columns:minmax(0,1fr)}}
+.minis>div{background:var(--panel);border-radius:12px;padding:14px}
+.hist{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:10px 0}
+.hist span{aspect-ratio:1;border-radius:4px;background:linear-gradient(light-dark(#bcd0ee,#2c3f6b),light-dark(#e3d3b8,#3d3428));font-size:10px;display:grid;place-items:center;color:var(--mute);transition:all .4s}
+.hist span.ph{background:var(--bg);border:1px dashed var(--grey)}
+.hist span.em{background:transparent}
+.meter{height:10px;background:var(--bg);border-radius:5px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.ledger{list-style:none;margin:10px 0 0;padding:0;font-size:13.5px;display:grid;gap:4px}
+.ledger li{opacity:0;transform:translateY(4px);transition:all .4s}.ledger li.sh{opacity:1;transform:none}
+.ledger li.x{color:var(--hot)}.ledger li.ok{color:var(--acc)}
+.snap{display:grid;gap:6px;margin-top:10px;border:2px solid var(--acc);border-radius:10px;padding:10px}
+.snap b{color:var(--acc)}
+.snap div{display:flex;flex-wrap:wrap;gap:6px}.snap span{padding:4px 8px;border-radius:6px;background:var(--bg);font-size:13px}
+</style>
+<section class="band" id="mech"><div class="wrap">
+<h2>创新四：让一次 <code>move</code> 调用“稳”且“说实话”</h2>
+<div class="mech3">
+<div class="stage"><svg id="mSvg" viewBox="0 -20 600 360" role="img" aria-label="move 工具的三种情形"></svg></div>
+<div>
+<p>弱一点的开源模型最怕工具“糊弄”它。选一种情形，看工具最后返回给模型的是什么：</p>
+<div class="row" id="mBtns"><button type="button" data-s="ok" aria-pressed="true">正常到达</button><button type="button" data-s="ob" aria-pressed="false">路上有障碍</button><button type="button" data-s="sl" aria-pressed="false">抓空了</button></div>
+<div class="res" id="mRes"></div>
+<p class="cap2" id="mNote"></p>
+</div>
+</div>
+<div class="minis">
+<div><h3>视觉历史管理</h3><p class="small">每一步都会有新图进来。旧图成批换成文字占位，上下文不会爆。</p><div class="hist" id="hist"></div><div class="meter"><i id="meter"></i></div><p class="small" id="histTxt"></p></div>
+<div><h3>断线不重复执行</h3><p class="small">每个请求有编号，执行记录可查。真机上“下移 5 cm”执行两次会出事。</p><ul class="ledger" id="ledger"></ul></div>
+<div><h3>观测快照一致</h3><p class="small">图像、标定、机器人状态绑在同一个快照上；定位只用同一快照里的数据，不会拿 A 时刻的像素配 B 时刻的相机位姿。</p><div class="snap"><b>快照 #s42 · 不可变</b><div><span>相机 A 图像</span><span>相机 B 图像</span><span>内外参</span><span>关节角</span><span>夹爪开度</span></div></div></div>
+</div>
+</div></section>
+
+<style>
+#res svg.axis{overflow:visible}
+.dot{transition:cx 1.4s cubic-bezier(.2,.8,.2,1)}
+.lab{font-size:11.5px;fill:var(--ink)}
+.labm{font-size:11px;fill:var(--mute)}
+.rowl{font-size:13px;fill:var(--ink);font-weight:600}
+.gridl{stroke:var(--line)}
+.arrow{stroke:var(--acc);stroke-width:2;fill:none}
+</style>
+<section class="band alt" id="res"><div class="wrap">
+<h2>结果：同一个模型，换个框架就差十几到二十几分</h2>
+<p>每一行是一个模型，点是它在不同框架下的 RoboDojo 得分（42 个任务，满分 100）。实心是无特权输入的主设置，空心是另外给了深度图。最下面一行是端到端 VLA / WAM 的平均分。</p>
+<div style="overflow-x:auto"><svg class="axis" id="axis" viewBox="0 0 900 330" role="img" aria-label="各模型在不同框架下的得分数轴" style="min-width:640px"></svg></div>
+<div class="two" style="margin-top:28px">
+<div><h3>又好又便宜？分数 vs 每回合花费</h3><svg id="cost" viewBox="0 0 460 280" role="img" aria-label="分数和花费散点图"></svg>
+<p class="cap2">横轴对数刻度。点的大小 = 每回合平均 token（Astra 16.78M，Qwen 37.67M，DeepSeek 48.76M）。开源模型 token 用得多，但便宜约 20 倍。</p></div>
+<div><h3>真机 19 个任务（满分 100）</h3><div class="pb" id="realBars"></div>
+<p class="cap2">arXiv 表 2 的数字；项目主页列的是另一组（Astra 80.50、Qwen 53.50、Dream-1 43.50），两处不一致。真机上 agent 用了 D405 深度，π0.5 和 Dream-1 只用 RGB，不是同等条件；π0.5 每个任务微调 10 小时。</p></div>
+</div>
+</div></section>
+
+<style>
+.caps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.caps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.caps{grid-template-columns:minmax(0,1fr)}}
+.caps>div{background:var(--panel);border-radius:12px;padding:12px}
+.caps h3{font-size:17px;margin:8px 0 4px}
+.caps p{font-size:14px;margin:0}
+@keyframes flip{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes say{0%,45%{opacity:0}55%,90%{opacity:1}100%{opacity:0}}
+@keyframes miss{0%,30%{transform:translateX(0)}50%,90%{transform:translateX(16px)}100%{transform:translateX(0)}}
+@keyframes rot{0%,30%{transform:rotate(0)}50%,90%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@keyframes under{0%{transform:translate(0,0)}60%,90%{transform:translate(0,-34px)}100%{transform:translate(0,0)}}
+.cup{transform-box:fill-box;transform-origin:center;animation:flip 4s infinite}
+.say{animation:say 4s infinite}
+.mray{animation:miss 4s infinite}
+.qa{transform-box:fill-box;transform-origin:50% 0;animation:rot 4s infinite}
+.ug{animation:under 4s infinite}
+.cb{display:grid;gap:6px;margin-top:16px}
+.cbr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.cbr i{display:block;height:18px;border-radius:3px;background:var(--hot);width:0;transition:width 1.2s;position:relative}
+.cbr i.g{background:var(--acc)}
+.cbr i span{position:absolute;left:calc(100% + 6px);top:0;font-style:normal;font-size:12.5px;white-space:nowrap}
+</style>
+<section class="band" id="cap"><div class="wrap">
+<h2>发现：会用机器人，靠的是四种通用能力</h2>
+<p>作者逐个回合审查失败原因，归成四类，都不是“机器人专用”的能力。它们和通用评测高度相关：ERQA r = 0.97、MMMU-Pro 0.93、LiveCodeBench 0.75、ScreenSpot-Pro 0.69（只是相关）。</p>
+<div class="caps">
+<div><svg viewBox="0 0 160 110" role="img" aria-label="杯子翻转，模型看错"><rect x="0" y="92" width="160" height="18" class="tbl"/><g class="cup"><path d="M60 40 L100 40 L94 90 L66 90 Z" fill="var(--mk)" stroke="var(--arm)" stroke-width="2"/><rect x="58" y="36" width="44" height="6" rx="2" fill="#3a7bd5"/></g><text x="112" y="30" class="lab say" fill="var(--hot)" style="fill:var(--hot)">“正放的”✗</text></svg>
+<h3>通用视觉理解</h3><p>看错物体或结果：把 0 看成 9，把倒扣的杯子当成正放。较早的 Qwen Flash / Plus 在 12.2–23.8% 的审查回合中出现，Qwen3.8-Flash 没观察到。</p></div>
+<div><svg viewBox="0 0 160 110" role="img" aria-label="两条射线没有交汇"><circle cx="20" cy="20" r="7" fill="var(--acc)"/><circle cx="140" cy="20" r="7" fill="var(--acc)"/><line x1="20" y1="20" x2="80" y2="80" stroke="var(--acc)" stroke-width="2"/><g class="mray"><line x1="140" y1="20" x2="80" y2="80" stroke="var(--hot)" stroke-width="2"/></g><circle cx="80" cy="80" r="5" fill="none" stroke="var(--ink)"/><text x="80" y="104" text-anchor="middle" class="lab">射线对不上 → 被拒</text></svg>
+<h3>空间接地</h3><p>两个视角里点了“不是同一个”的像素，三角测量被拒。拒绝率从 31.5%（GPT-6.1 Sol，最低）到 94.4%，是最普遍的瓶颈。</p></div>
+<div><svg viewBox="0 0 160 110" role="img" aria-label="夹爪朝向被转错"><rect x="40" y="70" width="30" height="22" fill="var(--mk)" stroke="var(--arm)"/><rect x="0" y="92" width="160" height="18" class="tbl"/><g class="qa"><line x1="55" y1="10" x2="55" y2="60" stroke="var(--acc)" stroke-width="4"/><path d="M47 52 L55 66 L63 52" fill="var(--acc)"/></g><text x="118" y="84" text-anchor="middle" class="lab">wxyz↔xyzw</text></svg>
+<h3>几何 / 定位编程</h3><p>坐标变换、四元数约定写错。早期 Qwen 有 47.3–81.8% 的计算出错；Qwen3.8-Flash 8.2%，DeepSeek 1.5%，GPT-5.6 Sol 0.7%。</p></div>
+<div><svg viewBox="0 0 160 110" role="img" aria-label="夹爪从桌面下方去抓"><rect x="60" y="50" width="30" height="42" fill="var(--mk)" stroke="var(--arm)"/><rect x="0" y="92" width="160" height="18" class="tbl"/><g class="ug"><rect x="64" y="120" width="5" height="22" fill="var(--hot)"/><rect x="81" y="120" width="5" height="22" fill="var(--hot)"/></g><text x="125" y="40" text-anchor="middle" class="lab" style="fill:var(--hot)">从桌下抓 ✗</text></svg>
+<h3>具身推理</h3><p>提出物理上做不到的抓取姿态。GLM-5.3 Flash 在 26.2% 的抓放审查里有没纠正的不当抓取。</p></div>
+</div>
+<div class="two" style="margin-top:28px">
+<div><h3>几何计算出错率</h3><div class="cb" id="geoBars"></div></div>
+<div><h3>换代比堆参数有用（RoboDojo Score）</h3><div class="cb" id="genBars"></div><p class="cap2">Qwen3.8-27B 小，但更早、更大的 Qwen3.5-122B 成功率是 0%；同家族里 Flash-Next（125B）明显强于 27B。</p></div>
+</div>
+</div></section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;min-height:96px;align-content:flex-start}
+.tools span{padding:8px 12px;border-radius:8px;background:var(--acc2);color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:13.5px;transition:all .5s}
+.tools span.gone{opacity:.15;text-decoration:line-through;background:transparent;border:1px dashed var(--grey)}
+.codebox{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--panel);padding:12px;border-radius:8px;white-space:pre;overflow-x:auto;display:none}
+.codebox.on{display:block}
+</style>
+<section class="band alt" id="abl"><div class="wrap">
+<h2>消融：工具少一半，掉多少分？</h2>
+<div class="two">
+<div>
+<div class="row" id="aBtns"><button type="button" data-a="d" aria-pressed="true">Direct（完整）</button><button type="button" data-a="c" aria-pressed="false">Clean（4 个工具）</button><button type="button" data-a="p" aria-pressed="false">代码模式</button><button type="button" data-a="s" aria-pressed="false">去掉技能库</button></div>
+<div class="tools" id="tools"></div>
+<div class="codebox" id="codebox">p = scene.capture()
+pts = [locate(p, v, "milk cap") for v in ("A", "B")]
+X = triangulate(pts)                 # 自己反复算
+for dz in (0.10, 0.04, 0.0):
+    move(pose=above(X, dz), opening=0.08)
+grasp(); move(pose=over_basket()); release()</div>
+<p class="cap2">代码框里是示意片段，不是论文原文。</p>
+</div>
+<div>
+<span class="small">Qwen3.8-Flash-Next，RoboDojo Score</span>
+<div class="big" id="aScore">31.39</div>
+<p id="aTxt"></p>
+</div>
+</div>
+</div></section>
+
+<style>
+#ours ol{padding-left:1.3em;max-width:72ch}#ours li{margin-bottom:.6em}
+</style>
+<section class="band" id="ours"><div class="wrap">
+<h2>对我们复现的意义</h2>
+<ol>
+<li>LIBERO-PRO 同 8 格跑 Direct：DeepSeek 对照 ORA（同模型，只换框架），Codex gpt-5.6-sol 对照 OpenRUA（同模型，只换动作接口）。</li>
+<li>回放里重点找“空间接地”失败：<code>triangulate</code> 被拒了几次、模型怎么改点。这是论文说的头号瓶颈。</li>
+<li>看时间线上蓝灰重叠的比例，验证创新二。</li>
+<li>选做：同一格比较 Direct / Clean / 代码模式，对应上面的消融。</li>
+</ol>
+<p class="small">数据来源：<a href="https://arxiv.org/abs/2611.01560">arXiv 2611.01560</a>（原图见 <a href="https://arxiv.org/html/2611.01560">HTML 版</a>：图 2 五层架构、图 3 跨机器人接口、图 4 流水线、图 5 六个机制、图 8 失败模式）、<a href="https://openrua.ai/uni-robot-agent">项目主页</a>、<a href="https://github.com/Open-RUA/uni-robot-agent">GitHub</a>。本页的图都是重新绘制的示意，数字来自论文。</p>
+</div></section>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=i=>document.getElementById(i);
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- arm scene ---------- */
+const P={home:[230,170],aboveMilk:[344,185],atMilk:[344,275],lift:[344,160],aboveBasket:[505,160],inBasket:[505,268],up:[505,175]};
+const S=[110,200],L1=205,L2=205,G=34;
+function ik(w){let dx=w[0]-S[0],dy=w[1]-S[1],d=Math.min(Math.hypot(dx,dy),L1+L2-.5);const a=Math.atan2(dy,dx),b=Math.acos(Math.max(-1,Math.min(1,(L1*L1+d*d-L2*L2)/(2*L1*d))));const e1=[S[0]+L1*Math.cos(a-b),S[1]+L1*Math.sin(a-b)],e2=[S[0]+L1*Math.cos(a+b),S[1]+L1*Math.sin(a+b)];return e1[1]<e2[1]?e1:e2}
+function scene(svg,o={}){
+ mk('rect',{x:0,y:300,width:600,height:40,class:'tbl'},svg);
+ mk('rect',{x:462,y:252,width:86,height:48,class:'bkb'},svg);
+ if(o.obstacle){o.obEl=mk('rect',{x:282,y:205,width:20,height:95,rx:3,fill:'#7a7f93',opacity:0},svg)}
+ const milk=mk('g',{},svg);mk('rect',{x:-14,y:-50,width:28,height:50,rx:3,class:'mk'},milk);mk('rect',{x:-14,y:-50,width:28,height:10,rx:3,class:'cap'},milk);const mt=mk('text',{x:0,y:-20,class:'mkt','text-anchor':'middle'},milk);mt.textContent='牛奶';
+ mk('path',{d:'M458 248 L463 300 L547 300 L552 248',class:'bk'},svg);
+ mk('rect',{x:90,y:200,width:40,height:100,rx:4,class:'ped'},svg);
+ const l1=mk('line',{class:'lnk'},svg),l2=mk('line',{class:'lnk'},svg),l3=mk('line',{class:'lnk',style:'stroke-width:8'},svg);
+ const j0=mk('circle',{r:11,class:'jt',cx:S[0],cy:S[1]},svg),j1=mk('circle',{r:10,class:'jt'},svg);
+ const palm=mk('rect',{height:7,rx:3,class:'fg'},svg),f1=mk('rect',{width:6,height:G-6,rx:2,class:'fg'},svg),f2=mk('rect',{width:6,height:G-6,rx:2,class:'fg'},svg);
+ let bub=null;
+ if(o.bubble){bub=mk('g',{class:'bub',opacity:0},svg);mk('rect',{x:150,y:-12,width:150,height:40,rx:20,fill:'var(--acc)'},bub);const bt=mk('text',{x:225,y:13,'text-anchor':'middle',fill:'#fff','font-size':'16'},bub);bt.textContent='模型思考中…';}
+ const set=st=>{const t=st.tip,w=[t[0],t[1]-G],e=ik(w);
+  l1.setAttribute('x1',S[0]);l1.setAttribute('y1',S[1]);l1.setAttribute('x2',e[0]);l1.setAttribute('y2',e[1]);
+  l2.setAttribute('x1',e[0]);l2.setAttribute('y1',e[1]);l2.setAttribute('x2',w[0]);l2.setAttribute('y2',w[1]-14);
+  l3.setAttribute('x1',w[0]);l3.setAttribute('y1',w[1]-14);l3.setAttribute('x2',w[0]);l3.setAttribute('y2',w[1]);
+  j1.setAttribute('cx',e[0]);j1.setAttribute('cy',e[1]);
+  const gap=15+11*st.open;palm.setAttribute('x',t[0]-gap-6);palm.setAttribute('y',w[1]-3);palm.setAttribute('width',2*gap+12);
+  f1.setAttribute('x',t[0]-gap-6);f1.setAttribute('y',w[1]+3);f2.setAttribute('x',t[0]+gap);f2.setAttribute('y',w[1]+3);
+  milk.setAttribute('transform',`translate(${st.milk[0]},${st.milk[1]})`);
+  if(bub)bub.setAttribute('opacity',st.think?1:0);};
+ return {set,o};
+}
+const ACTS=[['move','home','aboveMilk',1.5,'move(牛奶上方, 张开)'],['move','aboveMilk','atMilk',1.2,'move(下降)'],['grip','atMilk','atMilk',.7,'grasp()'],['move','atMilk','lift',1.0,'move(抬起)'],['move','lift','aboveBasket',2.2,'move(移到篮子上方)'],['move','aboveBasket','inBasket',1.2,'move(下降)'],['rel','inBasket','inBasket',.7,'release()'],['move','inBasket','up',1.0,'move(抬起)']];
+const THINK=[2.8,1.4,1.0,1.0,1.4,1.2,.8,.8];
+function sched(pipe){const acts=[],th=[];let t=0;
+ ACTS.forEach((a,i)=>{let ts=(pipe&&i>0)?acts[i-1].s:t;const te=ts+THINK[i];th.push({s:ts,e:te});const s=pipe&&i>0?Math.max(acts[i-1].e,te):te;acts.push({k:a[0],f:P[a[1]],to:P[a[2]],s,e:s+a[3],lab:a[4]});t=s+a[3];});
+ th.push({s:t,e:t+1.6,fin:1});return{acts,th,end:t+1.6};}
+function stateAt(sc,t,o={}){let tip=P.home,open=1;const ai=sc.acts;
+ for(const a of ai){if(t<a.s)break;const p=Math.min(1,(t-a.s)/(a.e-a.s));
+  if(a.k==='move'){let q=ease(p);if(a.stop!=null)q=Math.min(q,a.stop);tip=[a.f[0]+(a.to[0]-a.f[0])*q,a.f[1]+(a.to[1]-a.f[1])*q];if(a.o0!=null)open=a.o0+(a.o1-a.o0)*q}
+  else{tip=a.to;open=a.k==='grip'?1-p:p}}
+ const g=ai.find(a=>a.k==='grip'),r=ai.find(a=>a.k==='rel');
+ let milk=[344,300];
+ if(g&&t>=g.e&&!o.slip){milk=(!r||t<r.e)?[tip[0],tip[1]+25]:[505,298]}
+ const think=sc.th.some(k=>t>=k.s&&t<k.e);return{tip,open,milk,think}}
+
+/* ---------- hero ---------- */
+const hs=scene($('heroSvg'),{bubble:1}),hsc=sched(true);
+const LOG=[['capture_scene() → locate("milk") → triangulate()',hsc.th[0]],...hsc.acts.map(a=>[a.lab,a]),['capture_scene() 核验 → finish()',hsc.th[hsc.th.length-1]]];
+$('log').innerHTML=LOG.map(l=>`<li><i></i><code>${l[0]}</code></li>`).join('');
+const lis=[...document.querySelectorAll('#log li')],lays=[...document.querySelectorAll('#lay span')];
+let hT=0,hRun=!RM,hLast=null;
+function heroDraw(t){hs.set(stateAt(hsc,t));
+ LOG.forEach((l,i)=>{const s=l[1].s,e=l[1].e;lis[i].className=t>=e?'done':t>=s?'on':''});
+ const th=hsc.th.some(k=>t>=k.s&&t<k.e),mv=hsc.acts.some(a=>t>=a.s&&t<a.e);
+ lays.forEach((s,i)=>{s.className=(i<2&&th)?'brain':(i>2&&mv)?'body':(i===2&&(th||mv))?(th?'brain':'body'):''});}
+function heroLoop(now){if(hLast!=null&&hRun){hT+=(now-hLast)/1000;if(hT>hsc.end+2)hT=0}hLast=now;heroDraw(Math.min(hT,hsc.end));requestAnimationFrame(heroLoop)}
+if(RM){hT=hsc.acts[4].s+1;$('heroBtn').textContent='播放'}
+$('heroBtn').addEventListener('click',()=>{hRun=!hRun;$('heroBtn').textContent=hRun?'暂停':'播放'});
+requestAnimationFrame(heroLoop);
+
+/* ---------- race ---------- */
+const rS=scene($('rS'),{bubble:1}),rP=scene($('rP'),{bubble:1}),scS=sched(false),scP=sched(true),TOT=scS.end;
+const gantt=(el,sc)=>{$(el).innerHTML=sc.th.map(k=>`<div class="t" style="left:${k.s/TOT*100}%;width:${(k.e-k.s)/TOT*100}%"></div>`).join('')+sc.acts.map(a=>`<div class="m" style="left:${a.s/TOT*100}%;width:${(a.e-a.s)/TOT*100}%"></div>`).join('')+'<div class="ph"></div>'};
+gantt('gS',scS);gantt('gP',scP);
+let rT=RM?TOT:0,rLast=null;const SPEED=1.6;
+function raceDraw(){[[rS,scS,'clkS','gS'],[rP,scP,'clkP','gP']].forEach(([s,sc,c,g])=>{const t=Math.min(rT,sc.end);s.set(stateAt(sc,t));$(c).textContent=t>=sc.end?`完成 ${sc.end.toFixed(1)} s`:`${t.toFixed(1)} s`;$(g).querySelector('.ph').style.left=t/TOT*100+'%'})}
+function raceLoop(now){if(rLast!=null&&rT<TOT+1.5)rT+=(now-rLast)/1000*SPEED;rLast=now;raceDraw();requestAnimationFrame(raceLoop)}
+$('raceBtn').addEventListener('click',()=>{rT=0});
+requestAnimationFrame(raceLoop);
+const PD=[['传送带抓取',59.73,15.72],['交换 T 形块',34.73,12.48],['按数字按键',24.95,13.66],['对齐方块',30.17,20.18],['解方程',23.11,22.01]];
+$('pipeBars').innerHTML=PD.map(d=>`<div class="pr"><span>${d[0]}</span><div class="w"><i data-w="${d[1]/60*85}"></i><em>串行 ${d[1]}</em><i class="a" data-w="${d[2]/60*85}"></i><em>流水线 ${d[2]}（−${Math.round((1-d[2]/d[1])*100)}%）</em></div></div>`).join('');
+
+/* ---------- triangulation ---------- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>mul(a,1/Math.hypot(...a));
+function cam(C,T){const F=nrm(sub(T,C)),R=nrm(cross(F,[0,0,1])),U=cross(R,F);return{C,F,R,U,f:300,cx:160,cy:110}}
+const proj=(c,X)=>{const d=sub(X,c.C),z=dot(d,c.F);return[c.cx+c.f*dot(d,c.R)/z,c.cy-c.f*dot(d,c.U)/z,z]};
+const ray=(c,u,v)=>nrm(add(add(c.F,mul(c.R,(u-c.cx)/c.f)),mul(c.U,-(v-c.cy)/c.f)));
+const TG=[0.06,0.03,0.05],cA=cam([-0.45,-0.6,0.45],TG),cB=cam([0.65,-0.5,0.42],TG);
+const box=(lo,hi,top=true)=>{const [x0,y0,z0]=lo,[x1,y1,z1]=hi;const F=[[[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],[0,-1,0]],[[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],[1,0,0]],[[x1,y1,z0],[x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[0,1,0]],[[x0,y1,z0],[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[-1,0,0]]];if(top)F.push([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1]]);return F};
+const MILK=[[-0.03,-0.03,0],[0.03,0.03,0.12]],BASK=[[0.17,-0.06,0],[0.35,0.12,0.07]],CAPP=[0,0,0.12];
+function render(svg,c,depth){svg.innerHTML='';
+ const tb=[[-0.4,-0.3,0],[0.5,-0.3,0],[0.5,0.38,0],[-0.4,0.38,0]].map(p=>proj(c,p));
+ mk('polygon',{points:tb.map(p=>p[0]+','+p[1]).join(' '),fill:depth?'#9aa0b5':'var(--wood)'},svg);
+ const faces=[];
+ box(...MILK).forEach(f=>faces.push({f,kind:f[4][2]===1?'cap':'milk'}));
+ box(...BASK,false).forEach(f=>faces.push({f,kind:'bask'}));
+ faces.forEach(o=>{const ctr=mul(o.f.slice(0,4).reduce(add,[0,0,0]),.25);o.vis=dot(o.f[4],sub(c.C,ctr))>0;o.z=dot(sub(ctr,c.C),c.F)});
+ faces.filter(o=>o.vis||o.kind==='bask').sort((a,b)=>b.z-a.z).forEach(o=>{const pts=o.f.slice(0,4).map(p=>proj(c,p));
+  let fill=o.kind==='cap'?'#3a7bd5':o.kind==='milk'?'var(--mk)':'var(--bk)';
+  if(depth){const g=Math.round(40+Math.min(1,(o.z-0.5)/0.6)*170);fill=`rgb(${g},${g},${g+20})`}
+  mk('polygon',{points:pts.map(p=>p[0]+','+p[1]).join(' '),fill,stroke:depth?'none':'var(--arm)','stroke-width':.8,opacity:o.kind==='bask'?.75:1},svg)});
+ return svg}
+const T={pa:null,pb:null,mode:'cal'};
+function toSvg(svg,e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]}
+function rayBox(o,d,lo,hi){let t0=0,t1=1e9;for(let i=0;i<3;i++){if(Math.abs(d[i])<1e-9){if(o[i]<lo[i]||o[i]>hi[i])return null;continue}let a=(lo[i]-o[i])/d[i],b=(hi[i]-o[i])/d[i];if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return null}return t0}
+function closest(C1,d1,C2,d2){const w0=sub(C1,C2),a=dot(d1,d1),b=dot(d1,d2),c=dot(d2,d2),d=dot(d1,w0),e=dot(d2,w0),den=a*c-b*b;const s=(b*e-c*d)/den,t=(a*e-b*d)/den;return mul(add(add(C1,mul(d1,s)),add(C2,mul(d2,t))),.5)}
+const mx=x=>20+(x+0.75)/1.55*280,my=y=>220-(y+0.7)/1.15*200;
+function tri(){const vA=$('vA'),vB=$('vB'),m=T.mode;
+ render(vA,cA,m==='depth');render(vB,cB,false);
+ $('vBw').classList.toggle('dim',m==='depth');
+ const map=$('map');map.innerHTML='';
+ mk('rect',{x:mx(-0.4),y:my(0.38),width:mx(0.5)-mx(-0.4),height:my(-0.3)-my(0.38),fill:'var(--wood)'},map);
+ mk('rect',{x:mx(BASK[0][0]),y:my(BASK[1][1]),width:mx(BASK[1][0])-mx(BASK[0][0]),height:my(BASK[0][1])-my(BASK[1][1]),fill:'none',stroke:'var(--bk)','stroke-width':3},map);
+ mk('rect',{x:mx(-0.03),y:my(0.03),width:mx(0.03)-mx(-0.03),height:my(-0.03)-my(0.03),fill:'var(--mk)',stroke:'var(--arm)'},map);
+ [['A',cA],['B',cB]].forEach(([n,c])=>{mk('circle',{cx:mx(c.C[0]),cy:my(c.C[1]),r:8,fill:'var(--acc)'},map);const tx=mk('text',{x:mx(c.C[0]),y:my(c.C[1])+4,'text-anchor':'middle',fill:'#fff','font-size':10},map);tx.textContent=n});
+ let verdict='',info='';
+ const drawPick=(svg,p,cls)=>{if(p){mk('circle',{cx:p[0],cy:p[1],r:7,class:'pk '+cls},svg);mk('circle',{cx:p[0],cy:p[1],r:1.8,fill:cls==='a'?'var(--acc)':'var(--hot)'},svg)}};
+ drawPick(vA,T.pa,'a');if(m!=='depth')drawPick(vB,T.pb,'b');
+ if(m==='rgb'){verdict='<span class="no">没有相机参数：像素换不成射线</span>';info='能看见牛奶，但不知道相机在哪、焦距多少，点得再准也算不出 3D 位置。Qwen 在这一档只有 9.13 分。';}
+ else if(m==='depth'){if(T.pa){const d=ray(cA,...T.pa);let best=1e9;[MILK,BASK].forEach(b=>{const t=rayBox(cA.C,d,...b);if(t!=null&&t<best)best=t});const tz=-cA.C[2]/d[2];if(tz>0&&tz<best)best=tz;const X=add(cA.C,mul(d,best));mk('line',{x1:mx(cA.C[0]),y1:my(cA.C[1]),x2:mx(X[0]),y2:my(X[1]),stroke:'var(--acc)','stroke-width':2},map);mk('circle',{cx:mx(X[0]),cy:my(X[1]),r:6,fill:'var(--acc)'},map);verdict='<span class="ok">✓ 一个视角就够</span>';info=`深度图直接给出这条射线有多远：(${X.map(v=>v.toFixed(3)).join(', ')}) m。不需要第二个视角，也就没有“点不一致”的问题。`}}
+ else{if(T.pa){const dA=ray(cA,...T.pa);const q1=proj(cB,add(cA.C,mul(dA,0.25))),q2=proj(cB,add(cA.C,mul(dA,2.2)));const k=(q2[1]-q1[1])/(q2[0]-q1[0]);mk('line',{x1:0,y1:q1[1]-k*q1[0],x2:320,y2:q1[1]+k*(320-q1[0]),class:'ep'},vB);
+  mk('line',{x1:mx(cA.C[0]),y1:my(cA.C[1]),x2:mx(cA.C[0]+dA[0]*1.6),y2:my(cA.C[1]+dA[1]*1.6),stroke:'var(--acc)','stroke-width':1.5},map);
+  if(T.pb){const dB=ray(cB,...T.pb);mk('line',{x1:mx(cB.C[0]),y1:my(cB.C[1]),x2:mx(cB.C[0]+dB[0]*1.6),y2:my(cB.C[1]+dB[1]*1.6),stroke:'var(--hot)','stroke-width':1.5},map);
+   const X=closest(cA.C,dA,cB.C,dB),ra=proj(cA,X),rb=proj(cB,X);const err=(Math.hypot(ra[0]-T.pa[0],ra[1]-T.pa[1])+Math.hypot(rb[0]-T.pb[0],rb[1]-T.pb[1]))/2;
+   const good=err<4;mk('circle',{cx:mx(X[0]),cy:my(X[1]),r:6,fill:good?'var(--acc)':'var(--hot)'},map);
+   verdict=good?`<span class="ok">✓ 接受：重投影误差 ${err.toFixed(1)} px</span>`:`<span class="no">✗ 拒绝：重投影误差 ${err.toFixed(1)} px</span>`;
+   info=good?`3D 位置 (${X.map(v=>v.toFixed(3)).join(', ')}) m，高度 ${(X[2]*100).toFixed(1)} cm。`:'右图的点离蓝色极线太远：两个点不是同一个物理点，两条射线在空中对不上。模型要重新选点（示意阈值 4 px）。';}
+  else{verdict='再在相机 B 里点一下';info='匹配点一定在蓝色虚线（极线）上。'}}
+  else{verdict='先在相机 A 里点一下';}}
+ mk('circle',{cx:mx(0),cy:my(0),r:10,fill:'none',stroke:'var(--mute)','stroke-dasharray':'2 2'},map);
+ $('verdict').innerHTML=verdict;$('triInfo').textContent=info;
+ const SC={depth:[55.83,35.89,'多给深度：Qwen +4.5 分。深度绕开了“空间接地”这个瓶颈。'],cal:[55.04,31.39,'论文主设置。Astra 保留了 98.6%，Qwen 保留了 87.5%（相对有深度）。'],rgb:[31.29,9.13,'连相机参数都没有，Qwen 几乎做不了。']}[m];
+ $('modeScores').innerHTML=`<div class="sb"><span>GPT-6 Astra</span><i style="width:${SC[0]/60*85}%"><span>${SC[0]}</span></i></div><div class="sb"><span>Qwen3.8-Flash-Next</span><i class="q" style="width:${SC[1]/60*85}%"><span>${SC[1]}</span></i></div>`;
+ $('modeNote').textContent=SC[2]+' 注：论文正文写 Astra 带深度 55.83，表 1 写 56.76，论文自身不一致。';}
+const capA=proj(cA,CAPP),capB=proj(cB,CAPP);
+const good=()=>{T.pa=[capA[0],capA[1]];T.pb=[capB[0]+1.2,capB[1]-.8];tri()};
+$('goodPick').addEventListener('click',good);
+$('badPick').addEventListener('click',()=>{const w=proj(cB,[0.03,-0.03,0.02]);T.pa=[capA[0],capA[1]];T.pb=[w[0],w[1]];tri()});
+$('vA').addEventListener('click',e=>{if(T.mode==='rgb'){T.pa=toSvg($('vA'),e);tri();return}T.pa=toSvg($('vA'),e);T.pb=null;tri()});
+$('vB').addEventListener('click',e=>{T.pb=toSvg($('vB'),e);tri()});
+$('modeBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T.mode=b.dataset.m;document.querySelectorAll('#modeBtns button').forEach(x=>x.setAttribute('aria-pressed',x===b));tri()});
+good();
+
+/* ---------- mechanisms ---------- */
+const ms=scene($('mSvg'),{obstacle:1});
+const MS={ok:{acts:[{k:'move',f:P.home,to:P.atMilk,s:0,e:2.4,o0:.2,o1:1}],th:[],res:'move(target_pose, opening=0.08)\n→ status: arrived\n  position_error: 0.004 m\n  orientation_error: 0.6°\n  opening: 0.080 m\n  images: [agentview, wrist] 附图',note:'位姿和夹爪开度在一次调用里同时下发：边靠近边张开，少一轮模型思考。',w:0},
+ ob:{acts:[{k:'move',f:P.home,to:P.atMilk,s:0,e:2.4,o0:1,o1:1,stop:.36}],th:[],res:'move(target_pose)\n→ status: stalled  ⚠\n  stop_reason: no progress for 5 steps\n  remaining_distance: 0.118 m\n  images: [agentview, wrist] 附图\n→ 控制权交还给模型',note:'工具每一步都按实测位姿检查进度。卡住就停下、说明原因、附上图，而不是傻等或谎报“执行中”。',w:1},
+ sl:{acts:[{k:'move',f:P.home,to:P.atMilk,s:0,e:1.8,o0:1,o1:1},{k:'grip',f:P.atMilk,to:P.atMilk,s:1.9,e:2.5},{k:'move',f:P.atMilk,to:P.lift,s:2.6,e:3.6}],th:[],slip:1,res:'move(lift_pose)\n→ status: arrived ✓\n  position_error: 0.003 m\n  opening: 0.000 m（夹爪完全闭合）\n  images: [wrist] 附图 → 图里夹爪是空的',note:'论文原话的意思：到达目标位姿，不代表物体真的被抓住或放好了。所以每次都附图，让模型自己看；夹爪完全闭合本身也是“没夹到东西”的信号。',w:1}};
+let mCur='ok',mT=0,mLast=null;
+function mSet(k){mCur=k;mT=0;document.querySelectorAll('#mBtns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));ms.o.obEl.setAttribute('opacity',k==='ob'?1:0);$('mRes').textContent='执行中…';$('mRes').classList.remove('warn');$('mNote').textContent=''}
+function mLoop(now){if(mLast!=null)mT+=(now-mLast)/1000;mLast=now;const sc=MS[mCur],end=sc.acts[sc.acts.length-1].e;const t=RM?end:Math.min(mT,end);ms.set(stateAt(sc,t,{slip:sc.slip}));
+ if(t>=end&&$('mRes').textContent==='执行中…'){$('mRes').textContent=sc.res;$('mRes').classList.toggle('warn',!!sc.w);$('mNote').textContent=sc.note}
+ if(mT>end+3.5&&!RM)mT=0,$('mRes').textContent='执行中…';requestAnimationFrame(mLoop)}
+$('mBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)mSet(b.dataset.s)});
+mSet('ok');requestAnimationFrame(mLoop);
+
+let hist=[],hn=0;
+function histStep(){hn++;hist.push('img');if(hist.filter(x=>x==='img').length>7){let c=0;hist=hist.map(x=>x==='img'&&c<4?(c++,'ph'):x)}if(hist.length>10)hist=hist.slice(hist.length-10);
+ $('hist').innerHTML=Array.from({length:10},(_,i)=>{const x=hist[i];return x?`<span class="${x==='ph'?'ph':''}">${x==='ph'?'[图]':''}</span>`:'<span class="em"></span>'}).join('');
+ const imgs=hist.filter(x=>x==='img').length;$('meter').style.width=imgs/8*100+'%';$('histTxt').textContent=`第 ${hn} 步：上下文里 ${imgs} 张真图，其余是占位文字`;if(hn>=24){hn=0;hist=[]}}
+histStep();if(!RM)setInterval(histStep,900);
+const LED=[['→ req#17  move(下降 5 cm)',''],['✗ 网络超时，没收到回执','x'],['→ 重发 req#17','' ],['✓ 记录显示 req#17 已执行：拒绝重复，返回原结果','ok'],['→ req#18  grasp()','']];
+$('ledger').innerHTML=LED.map(l=>`<li class="${l[1]}">${l[0]}</li>`).join('');
+const lis2=[...document.querySelectorAll('#ledger li')];let li=0;
+function ledStep(){lis2.forEach((x,i)=>x.classList.toggle('sh',i<li));li=(li+1)%(LED.length+3)}
+if(RM)lis2.forEach(x=>x.classList.add('sh'));else{ledStep();setInterval(ledStep,1100)}
+
+/* ---------- N x M ---------- */
+const TOOLS=['move','grasp','release','hold','locate','capture_scene','triangulate','finish','wait_for_tool'],ENVS=['RoboDojo','LIBERO','LIBERO-PRO','RoboTwin','CALVIN','BEHAVIOR','DexJoCo','Piper-X 真机','ARX ONE 真机'];
+let nN=6,nM=5,nmMode='B';
+function nm(){const s=$('nmSvg');s.innerHTML='';const ty=i=>20+i*(320/Math.max(1,nN-1)),ey=j=>20+j*(320/Math.max(1,nM-1));let k=0;
+ if(nmMode==='A'){for(let i=0;i<nN;i++)for(let j=0;j<nM;j++)mk('path',{d:`M130 ${ty(i)} C 300 ${ty(i)}, 340 ${ey(j)}, 500 ${ey(j)}`,class:'ln bad',pathLength:1,style:`animation-delay:${(k++)*18}ms`},s)}
+ else{mk('rect',{x:280,y:10,width:22,height:340,rx:6,class:'hub'},s);const hl=mk('text',{x:291,y:185,'text-anchor':'middle',fill:'#fff','font-size':11,transform:'rotate(-90 291 185)'},s);hl.textContent='统一工具接口';
+  for(let i=0;i<nN;i++)mk('path',{d:`M130 ${ty(i)} L280 ${ty(i)}`,class:'ln good',pathLength:1,style:`animation-delay:${(k++)*40}ms`},s);
+  for(let j=0;j<nM;j++){mk('path',{d:`M302 ${ey(j)} L410 ${ey(j)}`,class:'ln good',pathLength:1,style:`animation-delay:${(k++)*40}ms`},s);mk('rect',{x:410,y:ey(j)-9,width:70,height:18,rx:4,class:'ad'},s);const at=mk('text',{x:445,y:ey(j)+4,'text-anchor':'middle',class:'ndt','font-size':10},s);at.textContent='适配器';mk('line',{x1:480,y1:ey(j),x2:500,y2:ey(j),stroke:'var(--acc)'},s)}}
+ for(let i=0;i<nN;i++){mk('circle',{cx:130,cy:ty(i),r:5,class:'nd'},s);const t=mk('text',{x:120,y:ty(i)+4,'text-anchor':'end',class:'ndt'},s);t.textContent=TOOLS[i]}
+ for(let j=0;j<nM;j++){mk('circle',{cx:505,cy:ey(j),r:5,class:'nd'},s);const t=mk('text',{x:515,y:ey(j)+4,class:'ndt'},s);t.textContent=ENVS[j]}
+ $('cA').textContent=nN*nM;$('cB').textContent=nN+nM;$('mA').setAttribute('aria-pressed',nmMode==='A');$('mB').setAttribute('aria-pressed',nmMode==='B');}
+$('mA').addEventListener('click',()=>{nmMode='A';nm()});$('mB').addEventListener('click',()=>{nmMode='B';nm()});
+$('addE').addEventListener('click',()=>{if(nM<ENVS.length)nM++;nm()});$('addT').addEventListener('click',()=>{if(nN<TOOLS.length)nN++;nm()});$('rst').addEventListener('click',()=>{nN=6;nM=5;nm()});
+nm();
+
+/* ---------- results axis ---------- */
+const ROWS=[['GPT-6 Astra',[['RoboProbe',28.97,0,-14],['uni-robot-agent',51.90,1,24]],[56.76,-14]],['Qwen3.8-Flash-Next',[['RoboProbe',1.90,0,-14],['RPent',7.75,0,24],['GAP',21.01,0,-14],['uni-robot-agent',31.39,1,24]],[35.89,-14]],['DeepSeek-V4.1-Flash',[['uni-robot-agent',27.11,1,-14]],[30.22,24]],['VLA / WAM',[['π0.5',11.44,0,-14],['Hy-Embodied',13.07,0,24],['OpenWAM-α',17.18,0,-28],['Xiaomi-R1',20.07,0,38]],null]];
+function axis(){const s=$('axis');s.innerHTML='';const x=v=>200+v/60*660;
+ for(let v=0;v<=60;v+=10){mk('line',{x1:x(v),y1:20,x2:x(v),y2:300,class:'gridl'},s);const t=mk('text',{x:x(v),y:320,'text-anchor':'middle',class:'labm'},s);t.textContent=v}
+ const dots=[];
+ ROWS.forEach((r,i)=>{const y=45+i*72;const t=mk('text',{x:10,y:y+4,class:'rowl'},s);t.textContent=r[0];
+  mk('line',{x1:x(0),y1:y,x2:x(60),y2:y,stroke:'var(--line)','stroke-width':6,'stroke-linecap':'round'},s);
+  const best=r[1].find(p=>p[2]),others=r[1].filter(p=>!p[2]);
+  if(best&&others.length){const o=Math.max(...others.map(p=>p[1]));const a=mk('line',{x1:x(o)+8,y1:y,x2:x(best[1])-10,y2:y,class:'arrow','marker-end':'url(#ah)',opacity:0},s);a.style.transition='opacity .6s 1.3s';dots.push([a,'op']);const dt=mk('text',{x:(x(o)+x(best[1]))/2,y:y-10,'text-anchor':'middle',class:'lab',fill:'var(--acc)',style:'fill:var(--acc);opacity:0;transition:opacity .6s 1.3s'},s);dt.textContent='+'+(best[1]-o).toFixed(2);dots.push([dt,'op'])}
+  if(r[2]){const c=mk('circle',{cx:x(0),cy:y,r:6,fill:'var(--bg)',stroke:'var(--acc)','stroke-width':2,class:'dot'},s);dots.push([c,x(r[2][0])]);const tt=mk('text',{x:x(r[2][0])+6,y:y+r[2][1],'text-anchor':'start',class:'labm'},s);tt.textContent='有深度 '+r[2][0]}
+  r[1].forEach((p,j)=>{const c=mk('circle',{cx:x(0),cy:y,r:p[2]?8:6,fill:p[2]?'var(--acc)':'#7a7f93',class:'dot'},s);dots.push([c,x(p[1])]);const tt=mk('text',{x:x(p[1]),y:y+p[3],'text-anchor':p[2]?'end':'middle',class:'lab'},s);tt.textContent=`${p[0]} ${p[1].toFixed(2)}`;if(p[2])tt.setAttribute('font-weight','600')})});
+ const defs=mk('defs',{},s);const m=mk('marker',{id:'ah',viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);mk('path',{d:'M0 0 L10 5 L0 10 z',fill:'var(--acc)'},m);
+ requestAnimationFrame(()=>requestAnimationFrame(()=>dots.forEach(([e,v])=>{if(v==='op'){e.setAttribute('opacity',1);e.style.opacity=1}else{e.setAttribute('cx',v);e.style.cx=v+'px'}})));}
+axis();
+/* cost scatter */
+function costPlot(){const s=$('cost');s.innerHTML='';const lx=v=>60+(Math.log10(v)-Math.log10(.5))/(Math.log10(40)-Math.log10(.5))*370,y=v=>240-v/60*210;
+ [0.5,1,2,5,10,20,40].forEach(v=>{mk('line',{x1:lx(v),y1:25,x2:lx(v),y2:240,class:'gridl'},s);const t=mk('text',{x:lx(v),y:258,'text-anchor':'middle',class:'labm'},s);t.textContent='$'+v});
+ [0,20,40,60].forEach(v=>{const t=mk('text',{x:50,y:y(v)+4,'text-anchor':'end',class:'labm'},s);t.textContent=v});
+ const tx=mk('text',{x:245,y:276,'text-anchor':'middle',class:'labm'},s);tx.textContent='每回合花费（美元）';
+ [['GPT-6 Astra',21.29,51.90,16.78],['Qwen3.8-Flash-Next',1.09,31.39,37.67],['DeepSeek-V4.1-Flash',0.94,27.11,48.76]].forEach(d=>{mk('circle',{cx:lx(d[1]),cy:y(d[2]),r:4+d[3]/4,fill:'var(--acc)',opacity:.75},s);const t=mk('text',{x:lx(d[1])+(d[1]>5?-16:16),y:y(d[2])+(d[0][0]==='D'?22:-14),'text-anchor':d[1]>5?'end':'start',class:'lab'},s);t.textContent=`${d[0]}  ${d[2]} 分 / $${d[1]}`})}
+costPlot();
+const RB=[['GPT-6 Astra + uni',75.50,1],['Qwen3.8-Flash-Next + uni',49.50,1],['π0.5（每任务微调）',47.75],['Dream-1（零样本）',35.50]];
+$('realBars').innerHTML=RB.map(d=>`<div class="pr"><span>${d[0]}</span><div class="w"><i class="${d[2]?'a':''}" data-w="${d[1]*.85}"></i><em>${d[1]}</em></div></div>`).join('');
+
+/* ---------- capability bars ---------- */
+const GEO=[['早期 Qwen Flash/Plus',81.8,'47.3–81.8%'],['Qwen3.8-Flash',8.2,'8.2%'],['DeepSeek',1.5,'1.5%'],['GPT-5.6 Sol',0.7,'0.7%'],['GPT-6.1 Sol',0,'0%']];
+$('geoBars').innerHTML=GEO.map(g=>`<div class="cbr"><span>${g[0]}</span><i data-w="${Math.max(.6,g[1])*.85}"><span>${g[2]}</span></i></div>`).join('');
+const GEN=[['GPT-5.6 Sol',24.04],['GPT-6.1 Sol',45.63],['Qwen3.8-27B',9.61],['Qwen3.8-Flash-Next',31.39]];
+$('genBars').innerHTML=GEN.map(g=>`<div class="cbr"><span>${g[0]}</span><i class="g" data-w="${g[1]/50*85}"><span>${g[1]}</span></i></div>`).join('');
+
+/* ---------- ablation ---------- */
+const TL=['move','grasp','release','hold','locate','triangulate','capture_scene','list_skills','read_skill','wait_for_tool','finish'];
+const KEEP={d:TL,c:['move','hold','capture_scene','finish'],p:TL,s:TL.filter(t=>!/skill/.test(t))};
+const AT={d:[31.39,'完整 Direct 工具集。'],c:[28.38,'只剩 move、hold、capture_scene、finish：分数保留 90.4%，token 少 35.7%。GPT-6 Astra 保留 90.5%，token 少 78.8%。工具少不太伤分，却能省很多钱。'],p:[25.60,'模型写程序调用工具：总分更低，但在“精度”维度更高（17.40 vs 10.21）。精细对位时，写个循环反复算比一次次调工具好。'],s:[30.31,'去掉可复用的技能说明，只掉 1 分多（保留 96.6%）：技能库不是主要贡献。']};
+let aCur=31.39;
+function abl(k){document.querySelectorAll('#aBtns button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===k));
+ $('tools').innerHTML=TL.map(t=>`<span class="${KEEP[k].includes(t)?'':'gone'}">${t}</span>`).join('');
+ $('tools').style.display=k==='p'?'none':'flex';$('codebox').classList.toggle('on',k==='p');
+ const to=AT[k][0],from=aCur,t0=performance.now();const step=n=>{const p=Math.min(1,(n-t0)/700);$('aScore').textContent=(from+(to-from)*ease(p)).toFixed(2);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step);aCur=to;$('aTxt').textContent=AT[k][1]}
+$('aBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)abl(b.dataset.a)});abl('d');
+
+/* grow bars at load */
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')));
+}
+</script>
+</body>
+</html>
